@@ -139,13 +139,13 @@ function ProductModalBody({
   const telegramInquiryUrl = buildTelegramProductInquiryUrl(product.name);
 
   return (
-    <div className="relative flex flex-col h-full sm:max-h-[92dvh] w-full bg-[#FCFBF8] text-[#2A2623] sm:rounded-2xl border-0 sm:border sm:border-[#A68966]/35 shadow-2xl overflow-hidden">
+    <div className="relative flex flex-col h-full sm:max-h-[92dvh] w-full bg-[#FCFBF8] text-[#2A2623] sm:rounded-2xl border-0 sm:border sm:border-[#A67B51]/35 shadow-2xl overflow-hidden">
       <button
         type="button"
         onClick={onClose}
         aria-label="Закрити вікно товару"
         autoFocus
-        className="absolute top-3.5 right-3.5 z-30 inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#FCFBF8]/92 backdrop-blur-sm border border-[#A68966]/40 text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer shadow-sm"
+        className="absolute top-3.5 right-3.5 z-30 inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#FCFBF8]/92 backdrop-blur-sm border border-[#A67B51]/40 text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer shadow-sm"
       >
         <X className="w-5 h-5" strokeWidth={1.5} />
       </button>
@@ -219,7 +219,7 @@ function ProductModalBody({
 
             {/* Десктоп головне фото + мініатюри */}
             <div className="hidden lg:block space-y-3">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#EDE5D9] border border-[#A68966]/25">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#EDE5D9] border border-[#A67B51]/25">
                 {mediaSlides[activeSlide]?.type === 'video' ? (
                   <video
                     src={mediaSlides[activeSlide].src}
@@ -249,7 +249,7 @@ function ProductModalBody({
                         )
                       }
                       aria-label="Попереднє фото"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FCFBF8]/88 backdrop-blur-xs border border-[#A68966]/40 flex items-center justify-center text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FCFBF8]/88 backdrop-blur-xs border border-[#A67B51]/40 flex items-center justify-center text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
                     </button>
@@ -261,7 +261,7 @@ function ProductModalBody({
                         )
                       }
                       aria-label="Наступне фото"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FCFBF8]/88 backdrop-blur-xs border border-[#A68966]/40 flex items-center justify-center text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FCFBF8]/88 backdrop-blur-xs border border-[#A67B51]/40 flex items-center justify-center text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer"
                     >
                       <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
                     </button>
@@ -280,7 +280,7 @@ function ProductModalBody({
                       className={`relative w-20 aspect-[4/5] shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer ${
                         activeSlide === idx
                           ? 'border-[#2A2623] ring-1 ring-[#2A2623]'
-                          : 'border-[#A68966]/30 opacity-75 hover:opacity-100'
+                          : 'border-[#A67B51]/30 opacity-75 hover:opacity-100'
                       }`}
                     >
                       {slide.type === 'video' ? (
@@ -307,11 +307,11 @@ function ProductModalBody({
           <div className="lg:col-span-6 p-5 sm:p-8 lg:p-9 space-y-6">
             <div className="flex flex-wrap items-center gap-2.5 pr-10">
               {product.status === 'in_stock' ? (
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#5B6349] text-[#FCFBF8] text-[11px] uppercase tracking-[0.1em] font-medium">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#424D35] text-[#FCFBF8] text-[11px] uppercase tracking-[0.1em] font-medium">
                   В наявності
                 </span>
               ) : (
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F4ECE1] text-[#5C472E] border border-[#A68966]/70 text-[11px] uppercase tracking-[0.1em] font-medium">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F4ECE1] text-[#5C472E] border border-[#A67B51]/70 text-[11px] uppercase tracking-[0.1em] font-medium">
                   Під замовлення
                 </span>
               )}
@@ -320,7 +320,7 @@ function ProductModalBody({
               </span>
             </div>
 
-            <div className="space-y-2 pb-4 border-b border-[#A68966]/25">
+            <div className="space-y-2 pb-4 border-b border-[#A67B51]/25">
               <h1
                 id="product-modal-title"
                 className="font-serif text-3xl sm:text-4xl text-[#2A2623] leading-[1.12]"
@@ -340,7 +340,7 @@ function ProductModalBody({
               </div>
             </div>
 
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 bg-[#F6F1EA]/75 rounded-xl p-4 sm:p-5 border border-[#A68966]/25 text-sm">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 bg-[#F6F1EA]/75 rounded-xl p-4 sm:p-5 border border-[#A67B51]/25 text-sm">
               <div>
                 <dt className="text-[11px] uppercase tracking-[0.16em] text-[#635A53]">
                   Розмір
@@ -365,8 +365,8 @@ function ProductModalBody({
                 </dt>
                 <dd className="text-[#2A2623] mt-0.5">{product.specs.technique}</dd>
               </div>
-              <div className="sm:col-span-2 pt-2 border-t border-[#A68966]/20 flex items-center gap-2">
-                <OleniaFlower className="w-4 h-4 text-[#5B6349] shrink-0" />
+              <div className="sm:col-span-2 pt-2 border-t border-[#A67B51]/20 flex items-center gap-2">
+                <OleniaFlower className="w-4 h-4 text-[#424D35] shrink-0" />
                 <dd className="text-xs text-[#635A53]">
                   <span className="font-medium text-[#2A2623]">Автор:</span>{' '}
                   {product.specs.author}
@@ -398,7 +398,7 @@ function ProductModalBody({
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  className="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-[#2A2623] text-[#FCFBF8] text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#5B6349] transition-colors cursor-pointer min-h-[52px]"
+                  className="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-[#2A2623] text-[#FCFBF8] text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#424D35] transition-colors cursor-pointer min-h-[52px]"
                 >
                   {justAdded ? (
                     <>
@@ -420,7 +420,7 @@ function ProductModalBody({
                       onClose();
                       openCart();
                     }}
-                    className="px-5 py-4 rounded-full border border-[#5B6349] text-[#5B6349] text-xs uppercase tracking-[0.14em] font-medium hover:bg-[#5B6349] hover:text-[#FCFBF8] transition-colors cursor-pointer min-h-[52px]"
+                    className="px-5 py-4 rounded-full border border-[#424D35] text-[#424D35] text-xs uppercase tracking-[0.14em] font-medium hover:bg-[#424D35] hover:text-[#FCFBF8] transition-colors cursor-pointer min-h-[52px]"
                   >
                     Оформити
                   </button>
@@ -431,9 +431,9 @@ function ProductModalBody({
                 href={telegramInquiryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full border border-[#A68966]/70 bg-[#F6F1EA]/70 text-[#2A2623] text-xs sm:text-sm hover:border-[#5B6349] hover:text-[#5B6349] transition-colors min-h-[48px]"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full border border-[#A67B51]/70 bg-[#F6F1EA]/70 text-[#2A2623] text-xs sm:text-sm hover:border-[#424D35] hover:text-[#424D35] transition-colors min-h-[48px]"
               >
-                <Send className="w-4 h-4 text-[#5B6349]" strokeWidth={1.6} />
+                <Send className="w-4 h-4 text-[#424D35]" strokeWidth={1.6} />
                 <span>Узгодити заміри / інший колір у Telegram</span>
               </a>
             </div>
@@ -443,15 +443,15 @@ function ProductModalBody({
                 href={telegramInquiryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 px-4 py-3 rounded-xl border border-[#A68966]/55 bg-[#F6F1EA] text-xs text-[#2A2623]"
+                className="flex w-full items-center justify-center gap-2 px-4 py-3 rounded-xl border border-[#A67B51]/55 bg-[#F6F1EA] text-xs text-[#2A2623]"
               >
-                <Send className="w-3.5 h-3.5 text-[#5B6349]" strokeWidth={1.6} />
+                <Send className="w-3.5 h-3.5 text-[#424D35]" strokeWidth={1.6} />
                 <span>Узгодити заміри або інший колір у Telegram</span>
               </a>
             </div>
 
             {recommended.length > 0 && (
-              <div className="pt-5 border-t border-[#A68966]/25 space-y-3.5">
+              <div className="pt-5 border-t border-[#A67B51]/25 space-y-3.5">
                 <div className="flex items-center justify-between">
                   <h2 className="font-serif text-xl sm:text-2xl text-[#2A2623]">
                     Доповніть образ
@@ -467,7 +467,7 @@ function ProductModalBody({
                       key={rec.id}
                       type="button"
                       onClick={() => onSwitchProduct(rec)}
-                      className="group text-left rounded-xl border border-[#A68966]/25 bg-[#F6F1EA]/55 p-2 hover:border-[#A68966] transition-colors cursor-pointer"
+                      className="group text-left rounded-xl border border-[#A67B51]/25 bg-[#F6F1EA]/55 p-2 hover:border-[#A67B51] transition-colors cursor-pointer"
                     >
                       <div className="aspect-[4/5] w-full overflow-hidden rounded-lg bg-[#EDE5D9] mb-2">
                         <img
@@ -478,7 +478,7 @@ function ProductModalBody({
                           className="h-full w-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
                         />
                       </div>
-                      <p className="font-serif text-sm text-[#2A2623] leading-snug line-clamp-2 group-hover:text-[#5B6349]">
+                      <p className="font-serif text-sm text-[#2A2623] leading-snug line-clamp-2 group-hover:text-[#424D35]">
                         {rec.name}
                       </p>
                       <p className="text-[11px] text-[#6D5538] mt-0.5">
@@ -496,7 +496,7 @@ function ProductModalBody({
       </div>
 
       {/* Закріплена нижня панель дій на мобільному */}
-      <div className="lg:hidden sticky bottom-0 inset-x-0 z-20 bg-[#FCFBF8]/95 backdrop-blur-md border-t border-[#A68966]/30 px-4 py-3 flex items-center gap-2.5">
+      <div className="lg:hidden sticky bottom-0 inset-x-0 z-20 bg-[#FCFBF8]/95 backdrop-blur-md border-t border-[#A67B51]/30 px-4 py-3 flex items-center gap-2.5">
         <button
           type="button"
           onClick={handleAddToCart}
@@ -520,7 +520,7 @@ function ProductModalBody({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Узгодити заміри або інший колір у Telegram"
-          className="inline-flex items-center justify-center gap-1.5 h-12 px-4 rounded-full border border-[#5B6349] bg-[#5B6349]/10 text-[#5B6349] text-xs font-medium shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 h-12 px-4 rounded-full border border-[#424D35] bg-[#424D35]/10 text-[#424D35] text-xs font-medium shrink-0"
         >
           <Send className="w-4 h-4" strokeWidth={1.7} />
           <span>Заміри</span>

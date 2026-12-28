@@ -118,9 +118,9 @@ export function OleniaDivider({ className = '' }: { className?: string }) {
       className={`flex items-center justify-center gap-5 py-2 ${className}`}
       aria-hidden="true"
     >
-      <span className="h-px w-20 sm:w-32 bg-[#A68966]/35" />
-      <OleniaFlower className="w-6 h-6 text-[#A68966]/80" />
-      <span className="h-px w-20 sm:w-32 bg-[#A68966]/35" />
+      <span className="h-px w-20 sm:w-32 bg-[#A67B51]/45" />
+      <OleniaFlower className="w-6 h-6 text-[#A67B51]" />
+      <span className="h-px w-20 sm:w-32 bg-[#A67B51]/45" />
     </div>
   );
 }

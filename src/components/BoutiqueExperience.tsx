@@ -9,6 +9,7 @@ import { Header, type CatalogNavigationTarget } from './Header';
 import { HeroSection } from './HeroSection';
 import { CatalogSection, type CatalogFilterState } from './CatalogSection';
 import { BrandStorySection } from './BrandStorySection';
+import { ReviewsSection } from './ReviewsSection';
 import { CustomOrderSection } from './CustomOrderSection';
 import { ProductModal } from './ProductModal';
 import { CartDrawer } from './CartDrawer';
@@ -31,10 +32,10 @@ function CartToast() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.25 }}
-            className="pointer-events-auto flex items-center justify-between gap-3 rounded-full bg-[#2A2623] text-[#FCFBF8] px-4 py-3 shadow-xl border border-[#A68966]/45"
+            className="pointer-events-auto flex items-center justify-between gap-3 rounded-full bg-[#2F3727] text-[#FCFBF8] px-4 py-3 shadow-xl border border-[#A67B51]/60"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-6 h-6 rounded-full bg-[#5B6349] flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-full bg-[#A67B51] flex items-center justify-center shrink-0">
                 <Check className="w-3.5 h-3.5 text-[#FCFBF8]" />
               </span>
               <span className="text-xs sm:text-sm truncate">{toastMessage}</span>
@@ -42,7 +43,7 @@ function CartToast() {
             <button
               type="button"
               onClick={openCart}
-              className="shrink-0 text-xs uppercase tracking-[0.14em] text-[#C7AFB1] hover:text-[#FCFBF8] font-medium cursor-pointer"
+              className="shrink-0 text-xs uppercase tracking-[0.14em] text-[#D7B38C] hover:text-[#FCFBF8] font-medium cursor-pointer"
             >
               Кошик
             </button>
@@ -114,6 +115,8 @@ export function BoutiqueExperience() {
           <OleniaDivider className="py-4" />
 
           <BrandStorySection />
+
+          <ReviewsSection />
 
           <CustomOrderSection />
         </main>

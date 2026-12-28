@@ -126,9 +126,9 @@ export function CatalogSection({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         {/* Заголовок секції каталогу */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 border-b border-[#A68966]/25">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 border-b border-[#A67B51]/35">
           <div className="space-y-2.5 max-w-2xl">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-[#6D5538]">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-[#424D35] font-medium">
               Авторська вітрина
             </p>
             <h2
@@ -137,7 +137,7 @@ export function CatalogSection({
             >
               Каталог виробів ручної роботи
             </h2>
-            <p className="text-sm sm:text-base text-[#635A53]">
+            <p className="text-sm sm:text-base text-[#5A514A]">
               Обирайте готові вироби з позначкою «В наявності» або замовляйте улюблену
               модель у бажаному відтінку та за вашими мірками.
             </p>
@@ -145,12 +145,12 @@ export function CatalogSection({
 
           {/* Лічильник і мобільний перемикач сітки 1 / 2 колонки */}
           <div className="flex items-center justify-between md:justify-end gap-4">
-            <span className="text-xs tracking-[0.14em] uppercase text-[#635A53]">
-              Позицій: <strong className="text-[#2A2623] font-medium">{filteredProducts.length}</strong>
+            <span className="text-xs tracking-[0.14em] uppercase text-[#5A514A]">
+              Позицій: <strong className="text-[#424D35] font-semibold">{filteredProducts.length}</strong>
             </span>
 
             <div
-              className="sm:hidden inline-flex items-center rounded-full border border-[#A68966]/35 bg-[#FCFBF8] p-0.5"
+              className="sm:hidden inline-flex items-center rounded-full border border-[#A67B51]/50 bg-[#FCFBF8] p-0.5"
               role="group"
               aria-label="Кількість колонок у каталозі"
             >
@@ -159,8 +159,8 @@ export function CatalogSection({
                 onClick={() => setMobileColumns(2)}
                 className={`p-2 rounded-full transition-colors ${
                   mobileColumns === 2
-                    ? 'bg-[#2A2623] text-[#FCFBF8]'
-                    : 'text-[#635A53]'
+                    ? 'bg-[#424D35] text-[#FCFBF8]'
+                    : 'text-[#5A514A]'
                 }`}
                 aria-label="2 колонки"
                 aria-pressed={mobileColumns === 2}
@@ -172,8 +172,8 @@ export function CatalogSection({
                 onClick={() => setMobileColumns(1)}
                 className={`p-2 rounded-full transition-colors ${
                   mobileColumns === 1
-                    ? 'bg-[#2A2623] text-[#FCFBF8]'
-                    : 'text-[#635A53]'
+                    ? 'bg-[#424D35] text-[#FCFBF8]'
+                    : 'text-[#5A514A]'
                 }`}
                 aria-label="1 колонка"
                 aria-pressed={mobileColumns === 1}
@@ -198,8 +198,8 @@ export function CatalogSection({
               onClick={() => setCategory('all')}
               className={`shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm tracking-[0.04em] transition-all cursor-pointer border min-h-[42px] ${
                 filter.category === 'all'
-                  ? 'bg-[#2A2623] text-[#FCFBF8] border-[#2A2623]'
-                  : 'bg-[#FCFBF8] text-[#2A2623] border-[#A68966]/35 hover:border-[#2A2623]/55'
+                  ? 'bg-[#424D35] text-[#F6F1EA] border-[#424D35] shadow-sm font-medium'
+                  : 'bg-[#FCFBF8] text-[#2A2623] border-[#A67B51]/45 hover:border-[#424D35]'
               }`}
             >
               Усі вироби
@@ -216,8 +216,8 @@ export function CatalogSection({
                   onClick={() => setCategory(cat.id)}
                   className={`shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm tracking-[0.04em] transition-all cursor-pointer border min-h-[42px] ${
                     active
-                      ? 'bg-[#2A2623] text-[#FCFBF8] border-[#2A2623]'
-                      : 'bg-[#FCFBF8] text-[#2A2623] border-[#A68966]/35 hover:border-[#2A2623]/55'
+                      ? 'bg-[#424D35] text-[#F6F1EA] border-[#424D35] shadow-sm font-medium'
+                      : 'bg-[#FCFBF8] text-[#2A2623] border-[#A67B51]/45 hover:border-[#424D35]'
                   }`}
                 >
                   {cat.label}
@@ -228,9 +228,9 @@ export function CatalogSection({
             <button
               type="button"
               onClick={onScrollToCustomOrder}
-              className="shrink-0 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm tracking-[0.04em] border border-[#A68966]/55 bg-[#F4ECE1]/70 text-[#5C472E] hover:bg-[#A68966]/20 transition-colors cursor-pointer min-h-[42px]"
+              className="shrink-0 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm tracking-[0.04em] border border-[#A67B51] bg-[#A67B51]/14 text-[#6D5034] font-medium hover:bg-[#A67B51] hover:text-[#FCFBF8] transition-colors cursor-pointer min-h-[42px]"
             >
-              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.7} />
               <span>Індивідуальне замовлення</span>
             </button>
           </div>
@@ -239,8 +239,8 @@ export function CatalogSection({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             {/* Перемикач аудиторії */}
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
-              <span className="shrink-0 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-[#635A53] mr-1">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#A68966]" />
+              <span className="shrink-0 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-[#5A514A] mr-1">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#A67B51]" />
                 {filter.category === 'accessories' ? 'Стиль:' : 'Для кого:'}
               </span>
 
@@ -252,8 +252,8 @@ export function CatalogSection({
                     onClick={() => onFilterChange({ ...filter, audience: aud })}
                     className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs transition-colors cursor-pointer border min-h-[36px] ${
                       filter.audience === aud
-                        ? 'bg-[#5B6349] text-[#FCFBF8] border-[#5B6349]'
-                        : 'bg-[#FCFBF8]/80 text-[#2A2623] border-[#A68966]/30 hover:border-[#5B6349]/60'
+                        ? 'bg-[#424D35] text-[#FCFBF8] border-[#424D35] font-medium'
+                        : 'bg-[#FCFBF8]/90 text-[#2A2623] border-[#A67B51]/40 hover:border-[#424D35]/70'
                     }`}
                   >
                     {AUDIENCE_LABELS[aud]}
@@ -266,8 +266,8 @@ export function CatalogSection({
                     onClick={() => onFilterChange({ ...filter, audience: 'all' })}
                     className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs transition-colors cursor-pointer border min-h-[36px] ${
                       filter.audience === 'all'
-                        ? 'bg-[#5B6349] text-[#FCFBF8] border-[#5B6349]'
-                        : 'bg-[#FCFBF8]/80 text-[#2A2623] border-[#A68966]/30 hover:border-[#5B6349]/60'
+                        ? 'bg-[#424D35] text-[#FCFBF8] border-[#424D35] font-medium'
+                        : 'bg-[#FCFBF8]/90 text-[#2A2623] border-[#A67B51]/40 hover:border-[#424D35]/70'
                     }`}
                   >
                     Усі
@@ -277,8 +277,8 @@ export function CatalogSection({
                     onClick={() => onFilterChange({ ...filter, audience: 'women' })}
                     className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs transition-colors cursor-pointer border min-h-[36px] ${
                       filter.audience === 'women'
-                        ? 'bg-[#5B6349] text-[#FCFBF8] border-[#5B6349]'
-                        : 'bg-[#FCFBF8]/80 text-[#2A2623] border-[#A68966]/30 hover:border-[#5B6349]/60'
+                        ? 'bg-[#424D35] text-[#FCFBF8] border-[#424D35] font-medium'
+                        : 'bg-[#FCFBF8]/90 text-[#2A2623] border-[#A67B51]/40 hover:border-[#424D35]/70'
                     }`}
                   >
                     Для неї
@@ -288,8 +288,8 @@ export function CatalogSection({
                     onClick={() => onFilterChange({ ...filter, audience: 'men' })}
                     className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs transition-colors cursor-pointer border min-h-[36px] ${
                       filter.audience === 'men'
-                        ? 'bg-[#5B6349] text-[#FCFBF8] border-[#5B6349]'
-                        : 'bg-[#FCFBF8]/80 text-[#2A2623] border-[#A68966]/30 hover:border-[#5B6349]/60'
+                        ? 'bg-[#424D35] text-[#FCFBF8] border-[#424D35] font-medium'
+                        : 'bg-[#FCFBF8]/90 text-[#2A2623] border-[#A67B51]/40 hover:border-[#424D35]/70'
                     }`}
                   >
                     Для нього
@@ -318,9 +318,9 @@ export function CatalogSection({
                   className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs transition-colors cursor-pointer border min-h-[36px] ${
                     filter.availability === opt.id
                       ? opt.id === 'made_to_order'
-                        ? 'bg-[#F4ECE1] text-[#5C472E] border-[#A68966] font-medium'
-                        : 'bg-[#5B6349] text-[#FCFBF8] border-[#5B6349] font-medium'
-                      : 'bg-[#FCFBF8]/70 text-[#635A53] border-[#A68966]/25 hover:text-[#2A2623]'
+                        ? 'bg-[#7A5734] text-[#FCFBF8] border-[#7A5734] font-medium'
+                        : 'bg-[#424D35] text-[#FCFBF8] border-[#424D35] font-medium'
+                      : 'bg-[#FCFBF8]/80 text-[#5A514A] border-[#A67B51]/35 hover:text-[#2A2623] hover:border-[#A67B51]'
                   }`}
                 >
                   {opt.label}
@@ -331,7 +331,7 @@ export function CatalogSection({
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs text-[#635A53] hover:text-[#2A2623] underline underline-offset-4 cursor-pointer min-h-[36px]"
+                  className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs text-[#5A514A] hover:text-[#2A2623] underline underline-offset-4 cursor-pointer min-h-[36px]"
                 >
                   <X className="w-3 h-3" />
                   <span>Скинути</span>
@@ -342,15 +342,15 @@ export function CatalogSection({
 
           {/* Рівень 3: Підкатегорії активного розділу (чіпси з горизонтальним свайпом на телефоні) */}
           {activeCategoryDef && (
-            <div className="pt-2 border-t border-[#A68966]/15">
+            <div className="pt-2 border-t border-[#A67B51]/25">
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap pb-1">
                 <button
                   type="button"
                   onClick={() => onFilterChange({ ...filter, subcategory: 'all' })}
                   className={`shrink-0 px-4 py-2 rounded-full text-xs transition-colors cursor-pointer border min-h-[38px] ${
                     filter.subcategory === 'all'
-                      ? 'bg-[#2A2623]/90 text-[#FCFBF8] border-[#2A2623]'
-                      : 'bg-transparent text-[#635A53] border-[#A68966]/35 hover:text-[#2A2623] hover:bg-[#FCFBF8]'
+                      ? 'bg-[#2F3727] text-[#F6F1EA] border-[#2F3727] font-medium'
+                      : 'bg-transparent text-[#5A514A] border-[#A67B51]/45 hover:text-[#2A2623] hover:bg-[#FCFBF8]'
                   }`}
                 >
                   Усі в розділі
@@ -364,8 +364,8 @@ export function CatalogSection({
                       onClick={() => onFilterChange({ ...filter, subcategory: sub })}
                       className={`shrink-0 px-4 py-2 rounded-full text-xs transition-colors cursor-pointer border min-h-[38px] ${
                         isActive
-                          ? 'bg-[#2A2623]/90 text-[#FCFBF8] border-[#2A2623]'
-                          : 'bg-[#FCFBF8]/65 text-[#2A2623]/85 border-[#A68966]/30 hover:border-[#A68966]'
+                          ? 'bg-[#2F3727] text-[#F6F1EA] border-[#2F3727] font-medium'
+                          : 'bg-[#FCFBF8]/80 text-[#2A2623]/90 border-[#A67B51]/40 hover:border-[#A67B51]'
                       }`}
                     >
                       {sub}
@@ -399,15 +399,15 @@ export function CatalogSection({
 
               {/* Якщо чоловіча аудиторія переглядає добірку «Для нього» — делікатне нагадування про чоловічий кардиган Alize Puffy Fine під замовлення */}
               {filter.audience === 'men' && filter.category !== 'accessories' && (
-                <div className="mt-10 rounded-2xl border border-[#A68966]/35 bg-[#FCFBF8] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                <div className="mt-10 rounded-2xl border border-[#A67B51]/50 bg-[#FCFBF8] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-xs">
                   <div className="space-y-1.5 max-w-2xl">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-[#5B6349] font-medium">
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-[#424D35] font-semibold">
                       Чоловічий в’язаний одяг під замовлення
                     </p>
                     <h3 className="font-serif text-2xl text-[#2A2623]">
                       Чоловічі кардигани та светри Alize Puffy Fine за вашими мірками
                     </h3>
-                    <p className="text-sm text-[#635A53]">
+                    <p className="text-sm text-[#5A514A]">
                       Окрім плетених браслетів та унісекс-тримачів, Natali в’яже об’ємні
                       чоловічі кардигани у графіті, темно-синьому, оливі чи хакі.
                     </p>
@@ -419,7 +419,7 @@ export function CatalogSection({
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#5B6349] text-[#FCFBF8] text-xs sm:text-sm font-medium hover:bg-[#2A2623] transition-colors"
+                    className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#424D35] text-[#FCFBF8] text-xs sm:text-sm font-medium hover:bg-[#2F3727] transition-colors"
                   >
                     <Send className="w-4 h-4" />
                     <span>Обговорити в Telegram</span>
@@ -433,22 +433,22 @@ export function CatalogSection({
               initial={prefersReducedMotion ? undefined : { opacity: 0, y: 12 }}
               animate={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="relative overflow-hidden rounded-2xl border border-[#A68966]/40 bg-[#FCFBF8] px-6 py-12 sm:px-12 sm:py-16 text-center"
+              className="relative overflow-hidden rounded-2xl border border-[#A67B51]/50 bg-[#FCFBF8] px-6 py-12 sm:px-12 sm:py-16 text-center shadow-xs"
             >
               <div
-                className="pointer-events-none absolute -right-10 -bottom-10 opacity-[0.06] text-[#A68966]"
+                className="pointer-events-none absolute -right-10 -bottom-10 opacity-[0.08] text-[#A67B51]"
                 aria-hidden="true"
               >
                 <OleniaFlower className="w-60 h-60" />
               </div>
 
               <div className="relative mx-auto max-w-xl space-y-5">
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#F6F1EA] border border-[#A68966]/40 mx-auto">
-                  <OleniaFlower className="w-7 h-7 text-[#5B6349]" />
+                <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#F6F1EA] border border-[#A67B51]/60 mx-auto">
+                  <OleniaFlower className="w-7 h-7 text-[#424D35]" />
                 </div>
 
                 {currentSubcategoryLabel && (
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#6D5538]">
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#6D5034] font-medium">
                     {currentCategoryLabel} • {currentSubcategoryLabel}
                   </p>
                 )}
@@ -458,7 +458,7 @@ export function CatalogSection({
                   колір, розмір і фактуру
                 </h3>
 
-                <p className="text-sm text-[#635A53] leading-relaxed">
+                <p className="text-sm text-[#5A514A] leading-relaxed">
                   Майстриня {brandConfig.authorName} підбере ідеальний шнур, нитку або
                   плюшеву пряжу Alize Puffy Fine та сплете виріб спеціально для вас.
                 </p>
@@ -471,7 +471,7 @@ export function CatalogSection({
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#5B6349] text-[#FCFBF8] text-xs sm:text-sm font-medium hover:bg-[#2A2623] transition-colors min-h-[48px]"
+                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#424D35] text-[#FCFBF8] text-xs sm:text-sm font-medium hover:bg-[#2F3727] transition-colors min-h-[48px]"
                   >
                     <Send className="w-4 h-4" strokeWidth={1.6} />
                     <span>Написати майстрині у Telegram</span>
@@ -480,7 +480,7 @@ export function CatalogSection({
                   <button
                     type="button"
                     onClick={resetAllFilters}
-                    className="px-5 py-3.5 rounded-full border border-[#A68966]/45 text-xs sm:text-sm text-[#2A2623] hover:bg-[#F6F1EA] transition-colors cursor-pointer min-h-[48px]"
+                    className="px-5 py-3.5 rounded-full border border-[#A67B51]/65 text-xs sm:text-sm text-[#2A2623] hover:bg-[#F6F1EA] transition-colors cursor-pointer min-h-[48px]"
                   >
                     Показати весь каталог
                   </button>
@@ -517,11 +517,11 @@ function ProductCard({ product, index, reducedMotion, onSelect }: ProductCardPro
       <button
         type="button"
         onClick={onSelect}
-        className="text-left flex flex-col h-full cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-[#5B6349]"
+        className="text-left flex flex-col h-full cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-[#424D35]"
         aria-label={`Детальніше про ${product.name}`}
       >
         {/* Фотоконтейнер із єдиною пропорцією aspect-[4/5] */}
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#FCFBF8] border border-[#A68966]/25 group-hover:border-[#A68966]/65 transition-colors duration-300">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#FCFBF8] border border-[#A67B51]/35 group-hover:border-[#A67B51] group-hover:shadow-[0_14px_34px_-18px_rgba(42,38,35,0.28)] transition-all duration-300">
           <img
             src={primaryImage}
             alt={product.name}
@@ -549,11 +549,11 @@ function ProductCard({ product, index, reducedMotion, onSelect }: ProductCardPro
           {/* Бейдж статусу у кутку */}
           <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-10">
             {product.status === 'in_stock' ? (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#5B6349]/95 text-[#FCFBF8] text-[10px] sm:text-[11px] tracking-[0.08em] uppercase font-medium backdrop-blur-xs">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#424D35] text-[#F6F1EA] border border-[#A67B51]/45 text-[10px] sm:text-[11px] tracking-[0.08em] uppercase font-medium shadow-xs">
                 В наявності
               </span>
             ) : (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#F4ECE1]/95 text-[#5C472E] border border-[#A68966]/65 text-[10px] sm:text-[11px] tracking-[0.08em] uppercase font-medium backdrop-blur-xs">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#7A5734] text-[#FCFBF8] border border-[#A67B51] text-[10px] sm:text-[11px] tracking-[0.08em] uppercase font-medium shadow-xs">
                 Під замовлення
               </span>
             )}
@@ -561,7 +561,7 @@ function ProductCard({ product, index, reducedMotion, onSelect }: ProductCardPro
 
           {/* Ненав'язлива підказка на десктопному hover */}
           <div className="hidden sm:flex absolute inset-x-3 bottom-3 justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 pointer-events-none">
-            <span className="px-4 py-1.5 rounded-full bg-[#FCFBF8]/92 backdrop-blur-sm border border-[#A68966]/45 text-[11px] uppercase tracking-[0.16em] text-[#2A2623]">
+            <span className="px-4 py-1.5 rounded-full bg-[#FCFBF8]/95 backdrop-blur-sm border border-[#A67B51] text-[11px] uppercase tracking-[0.16em] text-[#2A2623] font-medium shadow-xs">
               Переглянути виріб
             </span>
           </div>
@@ -570,25 +570,25 @@ function ProductCard({ product, index, reducedMotion, onSelect }: ProductCardPro
         {/* Текстовий блок картки */}
         <div className="pt-3.5 px-0.5 flex flex-col flex-1 justify-between gap-2">
           <div className="space-y-1">
-            <h3 className="font-serif text-lg sm:text-xl text-[#2A2623] leading-snug group-hover:text-[#5B6349] transition-colors line-clamp-2">
+            <h3 className="font-serif text-lg sm:text-xl text-[#2A2623] leading-snug group-hover:text-[#424D35] transition-colors line-clamp-2">
               {product.name}
             </h3>
-            <p className="text-xs text-[#635A53] line-clamp-1">
+            <p className="text-xs text-[#5A514A] line-clamp-1">
               {product.specs.technique}
             </p>
           </div>
 
-          <div className="pt-1 flex items-baseline justify-between gap-2 border-t border-[#A68966]/15">
+          <div className="pt-1 flex items-baseline justify-between gap-2 border-t border-[#A67B51]/25">
             {product.price !== null ? (
               <span className="text-sm sm:text-base font-medium text-[#2A2623]">
                 {product.price.toLocaleString('uk-UA')} {brandConfig.currency.symbol}
               </span>
             ) : (
-              <span className="font-serif italic text-sm sm:text-[15px] text-[#6D5538]">
+              <span className="font-serif italic text-sm sm:text-[15px] text-[#6D5034] font-medium">
                 {brandConfig.currency.priceOnRequestText}
               </span>
             )}
-            <span className="text-[11px] text-[#635A53] hidden sm:inline">
+            <span className="text-[11px] text-[#5A514A] hidden sm:inline">
               {product.specs.color.split(',')[0]}
             </span>
           </div>

@@ -67,18 +67,18 @@ function FacebookIcon({ className = 'w-4 h-4' }: { className?: string }) {
 
 export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
   return (
-    <footer className="border-t border-[#A68966]/30 bg-[#FCFBF8] text-[#2A2623]">
+    <footer className="border-t border-[#A67B51]/40 bg-[#FCFBF8] text-[#2A2623]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
           {/* Бренд і філософія */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
-              <OleniaFlower className="w-7 h-7 text-[#5B6349]" />
+              <OleniaFlower className="w-7 h-7 text-[#424D35]" />
               <div>
                 <p className="font-serif text-3xl tracking-[0.22em] leading-none">
                   {brandConfig.name}
                 </p>
-                <p className="font-serif italic text-sm text-[#6D5538] mt-1">
+                <p className="font-serif italic text-sm text-[#6D5034] mt-1">
                   — {brandConfig.tagline} —
                 </p>
               </div>
@@ -86,7 +86,7 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
             <p className="font-serif italic text-lg text-[#2A2623]/90">
               «{brandConfig.slogan}»
             </p>
-            <p className="text-xs sm:text-sm text-[#635A53] leading-relaxed max-w-sm">
+            <p className="text-xs sm:text-sm text-[#5A514A] leading-relaxed max-w-sm">
               Авторський український бренд майстрині {brandConfig.authorName}. Одяг у
               техніці макраме, плюшеві в’язані кардигани Alize Puffy Fine та аксесуари,
               створені вручну з любов’ю до деталей.
@@ -95,7 +95,7 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
 
           {/* Навігація по категоріях */}
           <div className="md:col-span-4 space-y-3.5">
-            <h3 className="text-[11px] uppercase tracking-[0.22em] text-[#6D5538] font-medium">
+            <h3 className="text-[11px] uppercase tracking-[0.22em] text-[#6D5034] font-medium">
               Категорії
             </h3>
             <ul className="space-y-2.5 text-sm">
@@ -110,7 +110,7 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
                         audience: 'all',
                       })
                     }
-                    className="text-[#2A2623]/85 hover:text-[#5B6349] transition-colors cursor-pointer"
+                    className="text-[#2A2623]/85 hover:text-[#424D35] transition-colors cursor-pointer"
                   >
                     {cat.label}
                   </button>
@@ -120,7 +120,7 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
                 <button
                   type="button"
                   onClick={() => onNavigateCatalog({ category: 'all', audience: 'men' })}
-                  className="text-[#2A2623]/85 hover:text-[#5B6349] transition-colors cursor-pointer"
+                  className="text-[#2A2623]/85 hover:text-[#424D35] transition-colors cursor-pointer"
                 >
                   Добірка для нього
                 </button>
@@ -128,19 +128,28 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigateSection('custom-order')}
-                  className="text-[#2A2623]/85 hover:text-[#5B6349] transition-colors cursor-pointer"
+                  onClick={() => onNavigateSection('brand-story')}
+                  className="text-[#2A2623]/85 hover:text-[#424D35] transition-colors cursor-pointer"
                 >
-                  Індивідуальне замовлення
+                  Історія бренду
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigateSection('brand-story')}
-                  className="text-[#2A2623]/85 hover:text-[#5B6349] transition-colors cursor-pointer"
+                  onClick={() => onNavigateSection('reviews')}
+                  className="text-[#2A2623]/85 hover:text-[#424D35] transition-colors cursor-pointer"
                 >
-                  Історія бренду
+                  Відгуки про Olenia
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigateSection('custom-order')}
+                  className="text-[#2A2623]/85 hover:text-[#424D35] transition-colors cursor-pointer"
+                >
+                  Індивідуальне замовлення
                 </button>
               </li>
             </ul>
@@ -148,7 +157,7 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
 
           {/* Соцмережі та прямий зв'язок */}
           <div className="md:col-span-3 space-y-4">
-            <h3 className="text-[11px] uppercase tracking-[0.22em] text-[#6D5538] font-medium">
+            <h3 className="text-[11px] uppercase tracking-[0.22em] text-[#6D5034] font-medium">
               Ми у соцмережах
             </h3>
 
@@ -159,7 +168,7 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#5B6349] text-[#FCFBF8] text-xs font-medium hover:bg-[#2A2623] transition-colors w-fit"
+                className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#424D35] text-[#FCFBF8] text-xs font-medium hover:bg-[#2F3727] transition-colors w-fit"
               >
                 <Send className="w-3.5 h-3.5" strokeWidth={1.6} />
                 <span>Telegram майстрині</span>
@@ -171,7 +180,7 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram сторінка Natali / OLENIA"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#A68966]/40 bg-[#F6F1EA] text-xs text-[#2A2623] hover:border-[#2A2623] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#A67B51]/45 bg-[#F6F1EA] text-xs text-[#2A2623] hover:border-[#424D35] transition-colors"
                 >
                   <InstagramIcon className="w-3.5 h-3.5" />
                   <span>Instagram</span>
@@ -182,7 +191,7 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="TikTok основний акаунт @oleniaaa0"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#A68966]/40 bg-[#F6F1EA] text-xs text-[#2A2623] hover:border-[#2A2623] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#A67B51]/45 bg-[#F6F1EA] text-xs text-[#2A2623] hover:border-[#424D35] transition-colors"
                 >
                   <TikTokIcon className="w-3.5 h-3.5" />
                   <span>TikTok</span>
@@ -193,7 +202,7 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="TikTok бренду Olenia @oleniaaa02"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#A68966]/40 bg-[#F6F1EA] text-xs text-[#2A2623] hover:border-[#2A2623] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#A67B51]/45 bg-[#F6F1EA] text-xs text-[#2A2623] hover:border-[#424D35] transition-colors"
                 >
                   <TikTokIcon className="w-3.5 h-3.5" />
                   <span>TikTok Olenia</span>
@@ -205,7 +214,7 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Facebook бренду OLENIA"
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#A68966]/40 bg-[#F6F1EA] text-xs text-[#2A2623] hover:border-[#2A2623] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#A67B51]/45 bg-[#F6F1EA] text-xs text-[#2A2623] hover:border-[#424D35] transition-colors"
                   >
                     <FacebookIcon className="w-3.5 h-3.5" />
                     <span>Facebook</span>
@@ -217,12 +226,12 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
         </div>
 
         {/* Нижній копірайт */}
-        <div className="mt-12 pt-6 border-t border-[#A68966]/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#635A53]">
+        <div className="mt-12 pt-6 border-t border-[#A67B51]/25 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5A514A]">
           <p>
             © {new Date().getFullYear()} {brandConfig.name} ({brandConfig.tagline}).
             Створено руками й душею в Україні.
           </p>
-          <p className="font-serif italic text-sm text-[#6D5538]">
+          <p className="font-serif italic text-sm text-[#6D5034]">
             Одяг • Аксесуари • Макраме • В’язаний одяг
           </p>
         </div>

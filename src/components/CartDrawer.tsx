@@ -198,11 +198,11 @@ export function CartDrawer() {
       }}
       className="m-0 ml-auto p-0 max-w-none max-h-none w-full sm:w-[min(100vw,480px)] h-dvh bg-transparent backdrop:bg-[#2A2623]/50 backdrop:backdrop-blur-xs"
     >
-      <div className="flex h-full w-full flex-col bg-[#F6F1EA] text-[#2A2623] border-l border-[#A68966]/35 shadow-2xl">
+      <div className="flex h-full w-full flex-col bg-[#F6F1EA] text-[#2A2623] border-l border-[#A67B51]/35 shadow-2xl">
         {/* Шапка панелі кошика */}
-        <div className="flex items-center justify-between px-5 sm:px-6 py-4 bg-[#FCFBF8] border-b border-[#A68966]/25">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 bg-[#FCFBF8] border-b border-[#A67B51]/25">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="w-5 h-5 text-[#5B6349]" strokeWidth={1.6} />
+            <ShoppingBag className="w-5 h-5 text-[#424D35]" strokeWidth={1.6} />
             <div>
               <h2
                 id="cart-drawer-title"
@@ -223,7 +223,7 @@ export function CartDrawer() {
             onClick={handleClose}
             aria-label="Закрити кошик"
             autoFocus
-            className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#A68966]/35 bg-[#F6F1EA] text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#A67B51]/35 bg-[#F6F1EA] text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" strokeWidth={1.5} />
           </button>
@@ -234,11 +234,11 @@ export function CartDrawer() {
           {success ? (
             /* Екран підтвердження замовлення */
             <div className="space-y-6 py-4">
-              <div className="rounded-2xl border border-[#5B6349]/35 bg-[#FCFBF8] p-6 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[#5B6349]/12 text-[#5B6349] flex items-center justify-center mx-auto">
+              <div className="rounded-2xl border border-[#424D35]/35 bg-[#FCFBF8] p-6 text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-[#424D35]/12 text-[#424D35] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-6 h-6" strokeWidth={1.6} />
                 </div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-[#5B6349] font-medium">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#424D35] font-medium">
                   Замовлення #{success.orderId}
                 </p>
                 <h3 className="font-serif text-2xl sm:text-3xl text-[#2A2623]">
@@ -252,7 +252,7 @@ export function CartDrawer() {
               </div>
 
               {success.mode === 'demo' && (
-                <div className="rounded-2xl border border-[#A68966]/45 bg-[#FCFBF8] p-4 space-y-3">
+                <div className="rounded-2xl border border-[#A67B51]/45 bg-[#FCFBF8] p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] uppercase tracking-[0.16em] text-[#6D5538] font-medium">
                       Прев’ю повідомлення для Telegram-бота
@@ -260,13 +260,13 @@ export function CartDrawer() {
                     <button
                       type="button"
                       onClick={handleCopyPreview}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#A68966]/40 text-[11px] text-[#2A2623] hover:bg-[#F6F1EA] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#A67B51]/40 text-[11px] text-[#2A2623] hover:bg-[#F6F1EA] cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       <span>{copiedPreview ? 'Скопійовано' : 'Копіювати'}</span>
                     </button>
                   </div>
-                  <pre className="whitespace-pre-wrap font-sans text-xs text-[#2A2623]/90 bg-[#F6F1EA] rounded-xl p-3.5 border border-[#A68966]/20 leading-relaxed">
+                  <pre className="whitespace-pre-wrap font-sans text-xs text-[#2A2623]/90 bg-[#F6F1EA] rounded-xl p-3.5 border border-[#A67B51]/20 leading-relaxed">
                     {success.previewMessage}
                   </pre>
                   <p className="text-[11px] text-[#635A53] leading-relaxed">
@@ -288,7 +288,7 @@ export function CartDrawer() {
                   href={buildTelegramDirectUrl(success.previewMessage)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 py-3.5 px-5 rounded-full bg-[#5B6349] text-[#FCFBF8] text-xs uppercase tracking-[0.14em] font-medium hover:bg-[#2A2623] transition-colors"
+                  className="inline-flex w-full items-center justify-center gap-2 py-3.5 px-5 rounded-full bg-[#424D35] text-[#FCFBF8] text-xs uppercase tracking-[0.14em] font-medium hover:bg-[#2A2623] transition-colors"
                 >
                   <Send className="w-4 h-4" />
                   <span>Надіслати це замовлення в Telegram вручну</span>
@@ -296,7 +296,7 @@ export function CartDrawer() {
                 <button
                   type="button"
                   onClick={handleResetAfterSuccess}
-                  className="w-full py-3.5 px-5 rounded-full border border-[#A68966]/45 bg-[#FCFBF8] text-xs uppercase tracking-[0.14em] text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer"
+                  className="w-full py-3.5 px-5 rounded-full border border-[#A67B51]/45 bg-[#FCFBF8] text-xs uppercase tracking-[0.14em] text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer"
                 >
                   Повернутися до вітрини
                 </button>
@@ -305,8 +305,8 @@ export function CartDrawer() {
           ) : items.length === 0 ? (
             /* Порожній кошик */
             <div className="flex flex-col items-center justify-center text-center py-14 space-y-5">
-              <div className="w-16 h-16 rounded-full bg-[#FCFBF8] border border-[#A68966]/35 flex items-center justify-center">
-                <OleniaFlower className="w-8 h-8 text-[#A68966]" />
+              <div className="w-16 h-16 rounded-full bg-[#FCFBF8] border border-[#A67B51]/35 flex items-center justify-center">
+                <OleniaFlower className="w-8 h-8 text-[#A67B51]" />
               </div>
               <div className="space-y-2 max-w-xs">
                 <h3 className="font-serif text-2xl text-[#2A2623]">
@@ -331,9 +331,9 @@ export function CartDrawer() {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 py-3 px-5 rounded-full border border-[#A68966]/55 bg-[#FCFBF8] text-xs text-[#2A2623]"
+                  className="inline-flex w-full items-center justify-center gap-2 py-3 px-5 rounded-full border border-[#A67B51]/55 bg-[#FCFBF8] text-xs text-[#2A2623]"
                 >
-                  <Send className="w-3.5 h-3.5 text-[#5B6349]" />
+                  <Send className="w-3.5 h-3.5 text-[#424D35]" />
                   <span>Написати в Telegram</span>
                 </a>
               </div>
@@ -346,7 +346,7 @@ export function CartDrawer() {
                 {items.map(({ product, quantity }) => (
                   <li
                     key={product.id}
-                    className="flex gap-3.5 rounded-xl bg-[#FCFBF8] border border-[#A68966]/25 p-3"
+                    className="flex gap-3.5 rounded-xl bg-[#FCFBF8] border border-[#A67B51]/25 p-3"
                   >
                     <div className="w-20 aspect-[4/5] shrink-0 overflow-hidden rounded-lg bg-[#EDE5D9]">
                       <img
@@ -378,8 +378,8 @@ export function CartDrawer() {
                           <span
                             className={`inline-flex px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider ${
                               product.status === 'in_stock'
-                                ? 'bg-[#5B6349]/15 text-[#5B6349] font-medium'
-                                : 'bg-[#F4ECE1] text-[#6D5538] border border-[#A68966]/45'
+                                ? 'bg-[#424D35]/15 text-[#424D35] font-medium'
+                                : 'bg-[#F4ECE1] text-[#6D5538] border border-[#A67B51]/45'
                             }`}
                           >
                             {product.status === 'in_stock'
@@ -393,12 +393,12 @@ export function CartDrawer() {
                       </div>
 
                       <div className="flex items-center justify-between pt-2">
-                        <div className="inline-flex items-center rounded-full border border-[#A68966]/35 bg-[#F6F1EA]">
+                        <div className="inline-flex items-center rounded-full border border-[#A67B51]/35 bg-[#F6F1EA]">
                           <button
                             type="button"
                             onClick={() => updateQuantity(product.id, quantity - 1)}
                             aria-label={`Зменшити кількість ${product.name}`}
-                            className="w-8 h-8 flex items-center justify-center text-[#2A2623] hover:text-[#5B6349] cursor-pointer"
+                            className="w-8 h-8 flex items-center justify-center text-[#2A2623] hover:text-[#424D35] cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
@@ -409,7 +409,7 @@ export function CartDrawer() {
                             type="button"
                             onClick={() => updateQuantity(product.id, quantity + 1)}
                             aria-label={`Збільшити кількість ${product.name}`}
-                            className="w-8 h-8 flex items-center justify-center text-[#2A2623] hover:text-[#5B6349] cursor-pointer"
+                            className="w-8 h-8 flex items-center justify-center text-[#2A2623] hover:text-[#424D35] cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
@@ -434,7 +434,7 @@ export function CartDrawer() {
               </ul>
 
               {/* Підсумок */}
-              <div className="rounded-xl bg-[#FCFBF8] border border-[#A68966]/30 p-4 space-y-1.5">
+              <div className="rounded-xl bg-[#FCFBF8] border border-[#A67B51]/30 p-4 space-y-1.5">
                 <div className="flex items-baseline justify-between gap-3 flex-wrap">
                   <span className="text-xs uppercase tracking-[0.16em] text-[#635A53]">
                     Попередній підсумок
@@ -458,7 +458,7 @@ export function CartDrawer() {
               {/* Компактна форма оформлення замовлення */}
               <form
                 onSubmit={handleSubmit}
-                className="rounded-2xl bg-[#FCFBF8] border border-[#A68966]/35 p-4 sm:p-5 space-y-4"
+                className="rounded-2xl bg-[#FCFBF8] border border-[#A67B51]/35 p-4 sm:p-5 space-y-4"
                 noValidate
               >
                 <h3 className="font-serif text-2xl text-[#2A2623]">
@@ -485,7 +485,7 @@ export function CartDrawer() {
                       if (errorMsg) setErrorMsg(null);
                     }}
                     placeholder="Як до вас звертатися?"
-                    className="w-full min-h-[46px] rounded-xl border border-[#A68966]/45 bg-[#F6F1EA]/50 px-3.5 py-2.5 text-[#2A2623] placeholder:text-[#635A53]/65"
+                    className="w-full min-h-[46px] rounded-xl border border-[#A67B51]/45 bg-[#F6F1EA]/50 px-3.5 py-2.5 text-[#2A2623] placeholder:text-[#635A53]/65"
                   />
                 </div>
 
@@ -511,7 +511,7 @@ export function CartDrawer() {
                       if (errorMsg) setErrorMsg(null);
                     }}
                     placeholder="+380... або @username"
-                    className="w-full min-h-[46px] rounded-xl border border-[#A68966]/45 bg-[#F6F1EA]/50 px-3.5 py-2.5 text-[#2A2623] placeholder:text-[#635A53]/65"
+                    className="w-full min-h-[46px] rounded-xl border border-[#A67B51]/45 bg-[#F6F1EA]/50 px-3.5 py-2.5 text-[#2A2623] placeholder:text-[#635A53]/65"
                   />
                 </div>
 
@@ -527,8 +527,8 @@ export function CartDrawer() {
                           key={opt.id}
                           className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 cursor-pointer transition-colors ${
                             active
-                              ? 'border-[#5B6349] bg-[#5B6349]/10 text-[#2A2623]'
-                              : 'border-[#A68966]/35 bg-[#F6F1EA]/40 text-[#635A53]'
+                              ? 'border-[#424D35] bg-[#424D35]/10 text-[#2A2623]'
+                              : 'border-[#A67B51]/35 bg-[#F6F1EA]/40 text-[#635A53]'
                           }`}
                         >
                           <input
@@ -537,7 +537,7 @@ export function CartDrawer() {
                             value={opt.id}
                             checked={active}
                             onChange={() => setDeliveryMethod(opt.id)}
-                            className="accent-[#5B6349]"
+                            className="accent-[#424D35]"
                           />
                           <span className="text-xs sm:text-sm font-medium">
                             {opt.label}
@@ -567,7 +567,7 @@ export function CartDrawer() {
                       if (errorMsg) setErrorMsg(null);
                     }}
                     placeholder={selectedDelivery.placeholder}
-                    className="w-full min-h-[46px] rounded-xl border border-[#A68966]/45 bg-[#F6F1EA]/50 px-3.5 py-2.5 text-[#2A2623] placeholder:text-[#635A53]/65"
+                    className="w-full min-h-[46px] rounded-xl border border-[#A67B51]/45 bg-[#F6F1EA]/50 px-3.5 py-2.5 text-[#2A2623] placeholder:text-[#635A53]/65"
                   />
                 </div>
 
@@ -585,14 +585,14 @@ export function CartDrawer() {
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     placeholder="Побажання щодо кольору, термінів або подарункового пакування..."
-                    className="w-full rounded-xl border border-[#A68966]/45 bg-[#F6F1EA]/50 px-3.5 py-2.5 text-[#2A2623] placeholder:text-[#635A53]/65"
+                    className="w-full rounded-xl border border-[#A67B51]/45 bg-[#F6F1EA]/50 px-3.5 py-2.5 text-[#2A2623] placeholder:text-[#635A53]/65"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-6 rounded-full bg-[#2A2623] text-[#FCFBF8] text-xs sm:text-sm uppercase tracking-[0.16em] font-medium hover:bg-[#5B6349] disabled:opacity-70 transition-colors cursor-pointer min-h-[52px]"
+                  className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-6 rounded-full bg-[#2A2623] text-[#FCFBF8] text-xs sm:text-sm uppercase tracking-[0.16em] font-medium hover:bg-[#424D35] disabled:opacity-70 transition-colors cursor-pointer min-h-[52px]"
                 >
                   {submitting ? (
                     <>
@@ -623,7 +623,7 @@ export function CartDrawer() {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#5B6349] font-medium underline underline-offset-4 hover:text-[#2A2623]"
+                    className="text-[#424D35] font-medium underline underline-offset-4 hover:text-[#2A2623]"
                   >
                     Напишіть напряму майстрині в Telegram
                   </a>
