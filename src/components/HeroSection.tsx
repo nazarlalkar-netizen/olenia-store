@@ -175,7 +175,7 @@ export function HeroSection({
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[175px] rounded-b-xl bg-[#EDE5D9] border border-[#A68966]/35 shadow-[0_24px_60px_-24px_rgba(42,38,35,0.3)]">
                 <img
                   src="/images/editorial/hero-lookbook.jpg"
-                  alt="Авторська сукня макраме OLENIA ручної роботи на фоні теплого льону"
+                  alt="Чорно-смарагдова сукня-туніка OLENIA із золотими нитками та бахромою ручної роботи"
                   width={900}
                   height={1125}
                   fetchPriority="high"

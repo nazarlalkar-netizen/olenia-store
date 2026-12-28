@@ -223,7 +223,7 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
             Створено руками й душею в Україні.
           </p>
           <p className="font-serif italic text-sm text-[#6D5538]">
-            Одяг • Аксесуари • Макраме • Декор
+            Одяг • Аксесуари • Макраме • В’язаний одяг
           </p>
         </div>
       </div>
