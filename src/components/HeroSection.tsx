@@ -1,0 +1,221 @@
+'use client';
+
+import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowDownRight, Sparkles } from 'lucide-react';
+import { brandConfig } from '@/config/brand';
+import { OleniaFlower } from './OleniaFlower';
+import type { CatalogNavigationTarget } from './Header';
+
+interface HeroSectionProps {
+  onNavigateCatalog: (target: CatalogNavigationTarget) => void;
+  onNavigateSection: (sectionId: string) => void;
+}
+
+const BRAND_SWATCHES = [
+  { name: 'Ніжність', color: '#C7AFB1' },
+  { name: 'Природність', color: '#F6F1EA' },
+  { name: 'Гармонія', color: '#5B6349' },
+  { name: 'Світло', color: '#A68966' },
+  { name: 'Сила', color: '#2A2623' },
+];
+
+export function HeroSection({
+  onNavigateCatalog,
+  onNavigateSection,
+}: HeroSectionProps) {
+  const prefersReducedMotion = useReducedMotion();
+
+  const fadeUp = (delay = 0) =>
+    prefersReducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.72, delay, ease: [0.22, 1, 0.36, 1] as const },
+        };
+
+  return (
+    <section className="relative overflow-hidden border-b border-[#A68966]/25">
+      {/* Делікатний водяний знак квітки Olenia на фоні */}
+      <div
+        className="pointer-events-none absolute -right-24 -top-16 opacity-[0.045] text-[#2A2623]"
+        aria-hidden="true"
+      >
+        <OleniaFlower className="w-[460px] h-[460px]" />
+      </div>
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Ліва журнальна колонка */}
+          <div className="lg:col-span-6 xl:col-span-6 space-y-7 min-w-0">
+            <motion.div {...fadeUp(0.05)} className="flex items-center gap-3">
+              <span className="h-px w-8 bg-[#A68966]" aria-hidden="true" />
+              <p className="text-[11px] sm:text-xs uppercase tracking-[0.24em] text-[#6D5538] font-medium">
+                Український авторський slow-fashion • {brandConfig.authorName}
+              </p>
+            </motion.div>
+
+            <motion.div {...fadeUp(0.12)} className="space-y-3">
+              <h1 className="font-serif text-5xl sm:text-6xl xl:text-[4.65rem] font-normal tracking-[0.14em] text-[#2A2623] leading-[0.98]">
+                {brandConfig.name}
+              </h1>
+              <p className="font-serif italic text-2xl sm:text-3xl text-[#6D5538] tracking-[0.04em]">
+                — {brandConfig.tagline} —
+              </p>
+            </motion.div>
+
+            <motion.div
+              {...fadeUp(0.18)}
+              className="border-l border-[#A68966]/55 pl-5 py-0.5 space-y-2.5 max-w-xl"
+            >
+              <p className="font-serif italic text-xl sm:text-2xl text-[#2A2623] leading-snug">
+                «{brandConfig.slogan}»
+              </p>
+              <p className="text-sm sm:text-base text-[#635A53] leading-relaxed">
+                Авторський одяг у техніці макраме, об’ємні плюшеві кардигани Alize
+                Puffy Fine та фактурні аксесуари ручної роботи. Кожен виріб
+                сплетений у єдиному екземплярі або створений саме за вашими
+                мірками.
+              </p>
+            </motion.div>
+
+            {/* Головні кнопки дій та швидкі переходи */}
+            <motion.div {...fadeUp(0.24)} className="space-y-4 pt-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onNavigateCatalog({ category: 'all', audience: 'all' })}
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#2A2623] text-[#FCFBF8] text-xs sm:text-sm uppercase tracking-[0.16em] font-medium hover:bg-[#5B6349] transition-colors duration-300 cursor-pointer min-h-[48px]"
+                >
+                  <span>Переглянути каталог</span>
+                  <ArrowDownRight className="w-4 h-4 text-[#C7AFB1]" strokeWidth={1.6} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigateSection('custom-order')}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full border border-[#A68966]/65 bg-[#FCFBF8]/80 text-[#2A2623] text-xs sm:text-sm tracking-[0.06em] hover:border-[#2A2623] hover:bg-[#FCFBF8] transition-colors cursor-pointer min-h-[48px]"
+                >
+                  <Sparkles className="w-4 h-4 text-[#A68966]" strokeWidth={1.5} />
+                  <span>Індивідуальне замовлення</span>
+                </button>
+              </div>
+
+              {/* Швидкі сегменти Для неї / Для нього */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <span className="text-[11px] uppercase tracking-[0.2em] text-[#635A53] mr-1">
+                  Добірки:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigateCatalog({ category: 'all', audience: 'women' })}
+                  className="px-4 py-2 rounded-full border border-[#C7AFB1]/80 bg-[#FCFBF8] text-xs sm:text-sm text-[#2A2623] hover:bg-[#C7AFB1]/25 hover:border-[#A68966] transition-colors cursor-pointer min-h-[40px]"
+                >
+                  Для неї
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigateCatalog({ category: 'all', audience: 'men' })}
+                  className="px-4 py-2 rounded-full border border-[#5B6349]/45 bg-[#FCFBF8] text-xs sm:text-sm text-[#2A2623] hover:bg-[#5B6349] hover:text-[#FCFBF8] transition-colors cursor-pointer min-h-[40px]"
+                >
+                  Для нього
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigateCatalog({
+                      category: 'macrame',
+                      subcategory: 'all',
+                      audience: 'all',
+                    })
+                  }
+                  className="px-4 py-2 rounded-full border border-[#A68966]/35 bg-[#FCFBF8]/60 text-xs sm:text-sm text-[#635A53] hover:text-[#2A2623] hover:border-[#A68966] transition-colors cursor-pointer min-h-[40px]"
+                >
+                  Одяг Macramé
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Фірмова колофонна палітра з брендборду */}
+            <motion.div
+              {...fadeUp(0.32)}
+              className="pt-4 border-t border-[#A68966]/20 flex flex-wrap items-center gap-x-5 gap-y-2.5"
+            >
+              {BRAND_SWATCHES.map((swatch) => (
+                <div key={swatch.name} className="flex items-center gap-2">
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border border-[#2A2623]/20 shrink-0"
+                    style={{ backgroundColor: swatch.color }}
+                    aria-hidden="true"
+                  />
+                  <span className="text-[11px] uppercase tracking-[0.16em] text-[#635A53]">
+                    {swatch.name}
+                  </span>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+
+          {/* Права асиметрична лукбук-композиція */}
+          <motion.div
+            initial={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.985 }}
+            animate={prefersReducedMotion ? undefined : { opacity: 1, scale: 1 }}
+            transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 xl:col-span-6 relative flex justify-center lg:justify-end"
+          >
+            <div className="relative w-full max-w-[490px]">
+              {/* Декоративна зміщена рамка 1px */}
+              <div
+                className="pointer-events-none absolute -inset-3 sm:-inset-4 translate-x-2 translate-y-2 sm:translate-x-3 sm:translate-y-3 border border-[#A68966]/40 rounded-t-[180px] rounded-b-2xl"
+                aria-hidden="true"
+              />
+
+              {/* Головний портрет лукбуку (LCP з fetchpriority="high") */}
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[175px] rounded-b-xl bg-[#EDE5D9] border border-[#A68966]/35 shadow-[0_24px_60px_-24px_rgba(42,38,35,0.3)]">
+                <img
+                  src="/images/editorial/hero-lookbook.jpg"
+                  alt="Авторська сукня макраме OLENIA ручної роботи на фоні теплого льону"
+                  width={900}
+                  height={1125}
+                  fetchPriority="high"
+                  className="h-full w-full object-cover object-center"
+                />
+                <div
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#2A2623]/40 via-transparent to-transparent"
+                  aria-hidden="true"
+                />
+                <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-[#FCFBF8]">
+                  <span className="font-serif italic text-sm tracking-wide">
+                    Одяг • Аксесуари • Макраме
+                  </span>
+                  <span className="text-[11px] uppercase tracking-[0.2em] opacity-90">
+                    Handmade
+                  </span>
+                </div>
+              </div>
+
+              {/* Другорядна картка фактури (десктоп і планшет) */}
+              <div className="hidden sm:block absolute -left-8 lg:-left-12 bottom-10 w-36 md:w-44 aspect-[4/5] overflow-hidden rounded-xl border border-[#FCFBF8] bg-[#FCFBF8] p-1.5 shadow-[0_18px_40px_-14px_rgba(42,38,35,0.32)]">
+                <div className="relative h-full w-full overflow-hidden rounded-lg">
+                  <img
+                    src="/images/products/cardigan-jeans-1.jpg"
+                    alt="Кардиган макраме Джинс із бавовняного шнура"
+                    width={360}
+                    height={450}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+
+              {/* Тонка флористична печатка зверху зліва */}
+              <div className="hidden sm:flex absolute -top-4 -left-4 w-20 h-20 rounded-full bg-[#FCFBF8]/95 border border-[#A68966]/45 items-center justify-center shadow-sm">
+                <OleniaFlower className="w-10 h-10 text-[#5B6349]" />
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}

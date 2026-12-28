@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+:root {
+  /* Палітра брендборду OLENIA */
+  --olenia-natural: #F6F1EA;    /* Природність — основний фон */
+  --olenia-cream: #FCFBF8;      /* Світлий крем — картки та поверхні */
+  --olenia-strength: #2A2623;   /* Сила — основний текст і темні акценти */
+  --olenia-muted: #635A53;      /* М’який графіт для вторинних підписів */
+  --olenia-harmony: #5B6349;    /* Гармонія — благородна олива */
+  --olenia-light: #A68966;      /* Світло — приглушене золото */
+  --olenia-light-ink: #6D5538;  /* Контрастне золото для читабельності тексту */
+  --olenia-tenderness: #C7AFB1; /* Ніжність — припилена пудрова троянда */
+}
+
+@theme inline {
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --color-natural: var(--olenia-natural);
+  --color-cream: var(--olenia-cream);
+  --color-strength: var(--olenia-strength);
+  --color-muted: var(--olenia-muted);
+  --color-harmony: var(--olenia-harmony);
+  --color-light: var(--olenia-light);
+  --color-tenderness: var(--olenia-tenderness);
+}
+
+html,
+body {
+  background-color: var(--olenia-natural);
+  color: var(--olenia-strength);
+  /* overflow-x: clip запобігає горизонтальному скролу без зламу position: sticky */
+  overflow-x: clip;
+}
+
+/* Легка делікатна текстура шовку та льону на основному фоні */
+.linen-backdrop {
+  background-color: var(--olenia-natural);
+  background-image:
+    radial-gradient(1200px 680px at 12% 4%, rgba(199, 175, 177, 0.16), transparent 60%),
+    radial-gradient(960px 640px at 88% 18%, rgba(166, 137, 102, 0.12), transparent 58%),
+    radial-gradient(880px 720px at 50% 85%, rgba(91, 99, 73, 0.08), transparent 64%);
+}
+
+.silk-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+/* Приховування смуги прокрутки для горизонтальних чіпсів на мобільному */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Висококонтрастний фокус для клавіатурної навігації (WCAG 2.4.7) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--olenia-harmony);
+  outline-offset: 2px;
+}
+
+/* Природна інклюзивність форм: >= 16px, щоб iOS Safari не зумив сторінку */
+input,
+select,
+textarea {
+  font-size: max(1rem, 1em);
+}
+
+/* Валідація після взаємодії користувача */
+input:user-invalid,
+textarea:user-invalid,
+select:user-invalid {
+  border-color: #9e4747;
+}
+
+/* Запобігання скролу фону під нативним модальним <dialog> (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
