@@ -22,11 +22,51 @@ export interface OrderRequestPayload {
   items: OrderItemPayload[];
 }
 
+/**
+ * Очищує TELEGRAM_BOT_TOKEN від пробілів, переносів рядка, випадкових лапок
+ * та префікса "bot", якщо його скопійовано разом з токеном.
+ */
+function normalizeTelegramToken(raw?: string): string {
+  if (!raw) return '';
+  return raw
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .trim()
+    .replace(/^bot\s*/i, '')
+    .replace(/\s+/g, '');
+}
+
+/**
+ * Очищує TELEGRAM_CHAT_ID від пробілів і випадкових лапок.
+ */
+function normalizeTelegramChatId(raw?: string): string {
+  if (!raw) return '';
+  return raw
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .trim();
+}
+
+/**
+ * Екранує спеціальні HTML-символи (&, <, >) у користувацьких полях
+ * для безпечного parse_mode: 'HTML' у Telegram Bot API.
+ */
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+}
+
+/**
+ * Прибирає будь-які випадкові непідтримувані Telegram HTML-теги на кшталт <br>,
+ * залишаючи лише підтримувані <b> та <i> і переноси рядка \n.
+ */
+function normalizeTelegramMessageHtml(message: string): string {
+  return message
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/?(p|div|span|ul|ol|li|hr)[^>]*>/gi, '')
+    .slice(0, 4000);
 }
 
 function formatKyivDate(date: Date): string {
@@ -38,9 +78,10 @@ function formatKyivDate(date: Date): string {
 }
 
 export async function GET() {
-  const configured = Boolean(
-    process.env.TELEGRAM_BOT_TOKEN?.trim() && process.env.TELEGRAM_CHAT_ID?.trim()
-  );
+  const botToken = normalizeTelegramToken(process.env.TELEGRAM_BOT_TOKEN);
+  const chatId = normalizeTelegramChatId(process.env.TELEGRAM_CHAT_ID);
+  const configured = Boolean(botToken && chatId);
+
   return NextResponse.json({
     ok: true,
     service: 'olenia-order-api',
@@ -49,6 +90,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  let activeToken = '';
   try {
     const body = (await request.json()) as Partial<OrderRequestPayload>;
 
@@ -170,26 +212,29 @@ export async function POST(request: NextRequest) {
       .filter((line) => line !== null)
       .join('\n');
 
-    const telegramHtml = [
-      `🌸 <b>Нове замовлення ${escapeHtml(brandConfig.name)} #${escapeHtml(orderId)}</b>`,
-      `🕒 ${escapeHtml(nowFormatted)}`,
-      '',
-      `👤 <b>Ім’я:</b> ${escapeHtml(name)}`,
-      `📱 <b>Контакт:</b> ${escapeHtml(contact)}`,
-      `📦 <b>Доставка:</b> ${escapeHtml(deliveryLabel)}`,
-      `📍 <b>Адреса / відділення:</b> ${escapeHtml(cityAndBranch)}`,
-      comment ? `💬 <b>Коментар:</b> ${escapeHtml(comment)}` : null,
-      '',
-      '🧶 <b>Обрані вироби:</b>',
-      ...itemLinesHtml,
-      '',
-      `✨ <b>Підсумок:</b> ${escapeHtml(totalLinePlain)}`,
-    ]
-      .filter((line) => line !== null)
-      .join('\n');
+    const telegramHtml = normalizeTelegramMessageHtml(
+      [
+        `🌸 <b>Нове замовлення ${escapeHtml(brandConfig.name)} #${escapeHtml(orderId)}</b>`,
+        `🕒 ${escapeHtml(nowFormatted)}`,
+        '',
+        `👤 <b>Ім’я:</b> ${escapeHtml(name)}`,
+        `📱 <b>Контакт:</b> ${escapeHtml(contact)}`,
+        `📦 <b>Доставка:</b> ${escapeHtml(deliveryLabel)}`,
+        `📍 <b>Адреса / відділення:</b> ${escapeHtml(cityAndBranch)}`,
+        comment ? `💬 <b>Коментар:</b> ${escapeHtml(comment)}` : null,
+        '',
+        '🧶 <b>Обрані вироби:</b>',
+        ...itemLinesHtml,
+        '',
+        `✨ <b>Підсумок:</b> ${escapeHtml(totalLinePlain)}`,
+      ]
+        .filter((line) => line !== null)
+        .join('\n')
+    );
 
-    const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
-    const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+    const botToken = normalizeTelegramToken(process.env.TELEGRAM_BOT_TOKEN);
+    const chatId = normalizeTelegramChatId(process.env.TELEGRAM_CHAT_ID);
+    activeToken = botToken;
 
     if (!botToken || !chatId) {
       // Demo-режим: змінні середовища ще не задані, повертаємо сформоване повідомлення для тестування
@@ -213,19 +258,39 @@ export async function POST(request: NextRequest) {
           chat_id: chatId,
           text: telegramHtml,
           parse_mode: 'HTML',
-          disable_web_page_preview: true,
+          link_preview_options: { is_disabled: true },
         }),
       }
     );
 
-    if (!telegramResponse.ok) {
-      const errBody = await telegramResponse.text().catch(() => '');
-      console.error('Telegram API error status:', telegramResponse.status, errBody);
+    const rawTgBody = await telegramResponse.text().catch(() => '');
+    let parsedTg: {
+      ok?: boolean;
+      error_code?: number;
+      description?: string;
+    } | null = null;
+
+    try {
+      parsedTg = rawTgBody ? JSON.parse(rawTgBody) : null;
+    } catch {
+      parsedTg = null;
+    }
+
+    if (!telegramResponse.ok || parsedTg?.ok === false) {
+      const description =
+        parsedTg?.description?.trim() ||
+        rawTgBody.trim().slice(0, 180) ||
+        `HTTP ${telegramResponse.status}`;
+      const errorCode = parsedTg?.error_code ?? telegramResponse.status;
+
+      console.error('Telegram API error:', errorCode, description);
+
       return NextResponse.json(
         {
           ok: false,
-          error:
-            'Не вдалося надіслати замовлення до Telegram-бота. Перевірте TELEGRAM_BOT_TOKEN та TELEGRAM_CHAT_ID або напишіть майстрині напряму.',
+          error: `Telegram (${errorCode}): ${description}`,
+          telegramError: description,
+          telegramErrorCode: errorCode,
         },
         { status: 502 }
       );
@@ -238,11 +303,16 @@ export async function POST(request: NextRequest) {
       previewMessage,
     });
   } catch (error) {
-    console.error('Order endpoint error:', error);
+    const rawMessage = error instanceof Error ? error.message : 'Невідома помилка сервера';
+    const safeMessage = activeToken
+      ? rawMessage.split(activeToken).join('***')
+      : rawMessage;
+    console.error('Order endpoint error:', safeMessage);
     return NextResponse.json(
       {
         ok: false,
-        error: 'Сталася помилка під час обробки замовлення. Спробуйте ще раз або напишіть у Telegram.',
+        error: `Помилка відправки в Telegram: ${safeMessage}`,
+        telegramError: safeMessage,
       },
       { status: 500 }
     );

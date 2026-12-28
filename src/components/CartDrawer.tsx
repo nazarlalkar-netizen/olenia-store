@@ -37,6 +37,7 @@ export function CartDrawer() {
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const errorBoxRef = useRef<HTMLDivElement | null>(null);
 
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
@@ -127,7 +128,15 @@ export function CartDrawer() {
       });
 
       const rawText = await response.text();
-      let data: { ok?: boolean; error?: string; orderId?: string; mode?: 'telegram' | 'demo'; previewMessage?: string } | null = null;
+      let data: {
+        ok?: boolean;
+        error?: string;
+        telegramError?: string;
+        telegramErrorCode?: number;
+        orderId?: string;
+        mode?: 'telegram' | 'demo';
+        previewMessage?: string;
+      } | null = null;
       try {
         data = rawText ? JSON.parse(rawText) : null;
       } catch {
@@ -135,10 +144,14 @@ export function CartDrawer() {
       }
 
       if (!response.ok || !data?.ok || !data.orderId || !data.mode || !data.previewMessage) {
-        setErrorMsg(
-          data?.error ||
-            `Не вдалося оформити замовлення (код ${response.status}). Спробуйте ще раз або напишіть майстрині у Telegram.`
-        );
+        const reason = data?.telegramError
+          ? `Не вдалося надіслати в Telegram: ${data.telegramError}`
+          : data?.error ||
+            `Не вдалося оформити замовлення (код ${response.status}). Спробуйте ще раз або напишіть майстрині у Telegram.`;
+        setErrorMsg(reason);
+        window.requestAnimationFrame(() => {
+          errorBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
         return;
       }
 
@@ -153,6 +166,9 @@ export function CartDrawer() {
       setErrorMsg(
         'Помилка мережі під час відправлення замовлення. Спробуйте ще раз.'
       );
+      window.requestAnimationFrame(() => {
+        errorBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
     } finally {
       setSubmitting(false);
     }
@@ -449,16 +465,6 @@ export function CartDrawer() {
                   Оформлення замовлення
                 </h3>
 
-                {errorMsg && (
-                  <div
-                    role="alert"
-                    aria-live="assertive"
-                    className="rounded-xl bg-[#9e4747]/10 border border-[#9e4747]/35 px-3.5 py-2.5 text-xs text-[#7d2e2e]"
-                  >
-                    {errorMsg}
-                  </div>
-                )}
-
                 <div className="space-y-1.5">
                   <label
                     htmlFor="checkout-name"
@@ -597,6 +603,17 @@ export function CartDrawer() {
                     <span>Підтвердити замовлення</span>
                   )}
                 </button>
+
+                {errorMsg && (
+                  <div
+                    ref={errorBoxRef}
+                    role="alert"
+                    aria-live="assertive"
+                    className="rounded-xl bg-[#9e4747]/10 border border-[#9e4747]/40 px-3.5 py-3 text-xs text-[#7d2e2e] leading-relaxed break-words"
+                  >
+                    {errorMsg}
+                  </div>
+                )}
 
                 <p className="text-center text-xs text-[#635A53] leading-relaxed pt-1">
                   Потрібна річ за вашими замірами?{' '}
