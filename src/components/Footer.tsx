@@ -70,18 +70,19 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
     <footer className="border-t border-[#A67B51]/40 bg-[#FCFBF8] text-[#2A2623]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
-          {/* Бренд і філософія */}
-          <div className="md:col-span-5 space-y-4">
-            <div className="flex items-center gap-3">
-              <OleniaFlower className="w-7 h-7 text-[#424D35]" />
-              <div>
-                <p className="font-serif text-3xl tracking-[0.22em] leading-none">
-                  {brandConfig.name}
-                </p>
-                <p className="font-serif italic text-sm text-[#6D5034] mt-1">
-                  — {brandConfig.tagline} —
-                </p>
-              </div>
+          {/* Бренд і філософія (фірмова вертикальна емблема: квітка зверху -> назва -> підпис) */}
+          <div className="md:col-span-5 flex flex-col items-center md:items-start text-center md:text-left space-y-4">
+            <div
+              data-testid="footer-logo"
+              className="inline-flex flex-col items-center text-center"
+            >
+              <OleniaFlower className="w-8 h-[30px] text-[#424D35] mb-1.5" />
+              <p className="font-serif text-3xl sm:text-[2.1rem] tracking-[0.24em] pl-[0.24em] leading-none text-[#2A2623]">
+                {brandConfig.name}
+              </p>
+              <p className="font-serif italic text-sm text-[#6D5034] tracking-[0.12em] mt-1.5 leading-none">
+                {brandConfig.tagline}
+              </p>
             </div>
             <p className="font-serif italic text-lg text-[#2A2623]/90">
               «{brandConfig.slogan}»

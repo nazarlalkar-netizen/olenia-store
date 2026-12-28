@@ -80,8 +80,8 @@ export const brandConfig: BrandConfig = {
   authorName: 'Natali',
   origin: 'Україна',
 
-  // Замініть на актуальний Telegram username майстрині (без @)
-  telegramUsername: 'natali_olenia',
+  // Актуальний Telegram username майстрині (без @)
+  telegramUsername: 'natanailss',
 
   socials: {
     instagram: 'https://www.instagram.com/natali.life45',
@@ -178,7 +178,7 @@ export const brandConfig: BrandConfig = {
  * з автоматично підставленим привітальним текстом.
  */
 export function buildTelegramDirectUrl(message?: string): string {
-  const username = brandConfig.telegramUsername.replace(/^@/, '').trim();
+  const username = brandConfig.telegramUsername.trim().replace(/^@+/, '');
   const baseUrl = `https://t.me/${username}`;
   if (!message) return baseUrl;
   return `${baseUrl}?text=${encodeURIComponent(message)}`;
