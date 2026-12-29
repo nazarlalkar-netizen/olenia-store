@@ -12,6 +12,7 @@ import {
   Truck,
 } from 'lucide-react';
 import {
+  getDeliveryMethodLabel,
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -371,7 +372,7 @@ export function OrdersTab({
                     </p>
                     <p className="inline-flex items-center gap-1.5 font-medium text-[#2A2623]">
                       <Truck className="w-3.5 h-3.5 text-[#424D35]" />
-                      <span>{order.deliveryMethod}</span>
+                      <span>{getDeliveryMethodLabel(order.deliveryMethod)}</span>
                     </p>
                     <p className="text-xs sm:text-sm text-[#4A423C]">
                       {order.deliveryAddress}

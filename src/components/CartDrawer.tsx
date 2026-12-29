@@ -21,6 +21,7 @@ import { brandConfig, buildTelegramDirectUrl } from '@/config/brand';
 import {
   buildTelegramPaymentReceiptUrl,
   PAYMENT_METHOD_LABELS,
+  type DeliveryMethod,
   type PaymentMethod,
   type PublicCardPaymentDetails,
 } from '@/lib/order-types';
@@ -74,8 +75,8 @@ export function CartDrawer({ cardPaymentAvailable = false }: CartDrawerProps) {
   // Дані форми оформлення
   const [customerName, setCustomerName] = useState('');
   const [customerContact, setCustomerContact] = useState('');
-  const [deliveryMethod, setDeliveryMethod] = useState(
-    brandConfig.deliveryOptions[0]?.label ?? 'Нова Пошта'
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>(
+    brandConfig.deliveryOptions[0]?.id ?? 'nova_poshta'
   );
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [comment, setComment] = useState('');
@@ -333,10 +334,10 @@ export function CartDrawer({ cardPaymentAvailable = false }: CartDrawerProps) {
                     {orderSuccess.totalAmount !== null
                       ? orderSuccess.hasPriceOnRequest
                         ? `${orderSuccess.totalAmount.toLocaleString('uk-UA')} ${
-                            brandConfig.currency
+                            brandConfig.currency.symbol
                           } + позиції за запитом`
                         : `${orderSuccess.totalAmount.toLocaleString('uk-UA')} ${
-                            brandConfig.currency
+                            brandConfig.currency.symbol
                           }`
                       : 'Ціна за запитом'}
                   </span>
@@ -545,7 +546,7 @@ export function CartDrawer({ cardPaymentAvailable = false }: CartDrawerProps) {
                             {product.price !== null
                               ? `${(product.price * quantity).toLocaleString(
                                   'uk-UA'
-                                )} ${brandConfig.currency}`
+                                )} ${brandConfig.currency.symbol}`
                               : 'Ціна за запитом'}
                           </span>
                         </div>
@@ -589,10 +590,10 @@ export function CartDrawer({ cardPaymentAvailable = false }: CartDrawerProps) {
                     {fixedSubtotal > 0
                       ? hasPriceOnRequest
                         ? `${fixedSubtotal.toLocaleString('uk-UA')} ${
-                            brandConfig.currency
+                            brandConfig.currency.symbol
                           } + позиції за запитом`
                         : `${fixedSubtotal.toLocaleString('uk-UA')} ${
-                            brandConfig.currency
+                            brandConfig.currency.symbol
                           }`
                       : 'Ціна за запитом'}
                   </span>
@@ -652,12 +653,12 @@ export function CartDrawer({ cardPaymentAvailable = false }: CartDrawerProps) {
                   </span>
                   <div className="grid grid-cols-2 gap-2.5">
                     {brandConfig.deliveryOptions.map((option) => {
-                      const active = deliveryMethod === option.label;
+                      const active = deliveryMethod === option.id;
                       return (
                         <button
                           key={option.id}
                           type="button"
-                          onClick={() => setDeliveryMethod(option.label)}
+                          onClick={() => setDeliveryMethod(option.id)}
                           className={`py-2.5 px-3 rounded-xl border text-sm font-medium transition-colors cursor-pointer min-h-[48px] flex items-center justify-center gap-2 ${
                             active
                               ? 'border-[#424D35] bg-[#424D35] text-[#FCFBF8]'
@@ -685,7 +686,11 @@ export function CartDrawer({ cardPaymentAvailable = false }: CartDrawerProps) {
                     required
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
-                    placeholder="Наприклад, Київ, Нова Пошта №12"
+                    placeholder={
+                      brandConfig.deliveryOptions.find(
+                        (option) => option.id === deliveryMethod
+                      )?.placeholder ?? 'Наприклад, Київ, Нова Пошта №12'
+                    }
                     className="w-full rounded-xl border border-[#A67B51]/50 bg-[#FCFBF8] px-4 py-3 text-base text-[#2A2623] placeholder:text-[#92887F] focus:outline-none focus:border-[#424D35] min-h-[48px]"
                   />
                 </div>

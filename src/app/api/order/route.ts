@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPublicCatalogProducts } from '@/lib/catalog';
 import { signOrderClaimToken } from '@/lib/order-claim-token';
 import {
+  DELIVERY_METHOD_LABELS,
   isValidPaymentMethod,
+  normalizeDeliveryMethod,
   PAYMENT_METHOD_LABELS,
   type OrderLineItem,
   type PaymentMethod,
@@ -42,17 +44,6 @@ interface OrderRequestBody {
 function asTrimmedString(value: unknown, maxLength = 500): string {
   if (typeof value !== 'string') return '';
   return value.trim().slice(0, maxLength);
-}
-
-function normalizeDeliveryLabel(raw: string): string {
-  const normalized = raw.trim().toLowerCase();
-  if (normalized === 'nova_poshta' || normalized.includes('нова')) {
-    return 'Нова Пошта';
-  }
-  if (normalized === 'ukrposhta' || normalized.includes('укрпошт')) {
-    return 'Укрпошта';
-  }
-  return raw.trim() || 'Нова Пошта';
 }
 
 function formatKyivTimestamp(): string {
@@ -97,7 +88,19 @@ export async function POST(request: NextRequest) {
     asTrimmedString(body.contact, 120) ||
     asTrimmedString(body.phone, 120);
   const deliveryMethodRaw = asTrimmedString(body.deliveryMethod, 60);
-  const deliveryMethod = normalizeDeliveryLabel(deliveryMethodRaw);
+  const deliveryMethod = deliveryMethodRaw
+    ? normalizeDeliveryMethod(deliveryMethodRaw)
+    : 'nova_poshta';
+
+  if (!deliveryMethod) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'Оберіть коректний спосіб доставки (Нова Пошта або Укрпошта).',
+      },
+      { status: 400 }
+    );
+  }
 
   const explicitAddress = asTrimmedString(body.deliveryAddress, 300);
   const cityPart = asTrimmedString(body.city, 140);
@@ -289,7 +292,7 @@ export async function POST(request: NextRequest) {
     `<b>Оплата:</b> ${escapeHtml(PAYMENT_METHOD_LABELS[paymentMethod])}`,
     `<b>Покупець:</b> ${escapeHtml(customerName)}`,
     `<b>Контакт:</b> ${escapeHtml(customerContact)}`,
-    `<b>Доставка:</b> ${escapeHtml(deliveryMethod)}`,
+    `<b>Доставка:</b> ${escapeHtml(DELIVERY_METHOD_LABELS[deliveryMethod])}`,
     `<b>Місто та відділення:</b> ${escapeHtml(deliveryAddress)}`,
     comment ? `<b>Коментар:</b> ${escapeHtml(comment)}` : null,
     '',

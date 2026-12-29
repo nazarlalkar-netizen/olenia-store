@@ -4,6 +4,7 @@ import {
   isValidOrderStatus,
   isValidPaymentMethod,
   isValidPaymentStatus,
+  normalizeDeliveryMethod,
   type AdminOrderRecord,
   type OrderLineItem,
 } from '@/lib/order-types';
@@ -56,7 +57,7 @@ function mapRowToAdminOrder(row: SupabaseOrderRow): AdminOrderRecord {
     orderNumber: row.order_number,
     customerName: row.customer_name,
     customerContact: row.customer_contact,
-    deliveryMethod: row.delivery_method,
+    deliveryMethod: normalizeDeliveryMethod(row.delivery_method) ?? row.delivery_method,
     deliveryAddress: row.delivery_address,
     comment: row.comment ?? '',
     paymentMethod: isValidPaymentMethod(row.payment_method)

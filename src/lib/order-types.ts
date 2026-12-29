@@ -1,6 +1,7 @@
 import { buildTelegramDirectUrl } from '@/config/brand';
 import type { ProductStatus } from '@/data/products';
 
+export type DeliveryMethod = 'nova_poshta' | 'ukrposhta';
 export type PaymentMethod = 'card_now' | 'after_confirm' | 'cod';
 export type PaymentStatus = 'pending' | 'paid_claimed' | 'paid' | 'cancelled';
 export type OrderStatus =
@@ -60,6 +61,11 @@ export interface PublicCardPaymentDetails {
   cards: PublicCardInfo[];
 }
 
+export const DELIVERY_METHOD_LABELS: Record<DeliveryMethod, string> = {
+  nova_poshta: 'Нова Пошта',
+  ukrposhta: 'Укрпошта',
+};
+
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   card_now: 'Оплата на картку зараз',
   after_confirm: 'Оплата після підтвердження майстринею',
@@ -80,6 +86,46 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   completed: 'Виконано',
   cancelled: 'Скасовано',
 };
+
+export function normalizeDeliveryMethod(raw: unknown): DeliveryMethod | null {
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+  if (!cleaned) return null;
+
+  if (
+    cleaned === 'nova poshta' ||
+    cleaned === 'novaposhta' ||
+    cleaned === 'np' ||
+    cleaned === 'нп' ||
+    cleaned === 'нова пошта' ||
+    cleaned.includes('нова') ||
+    cleaned.includes('nova')
+  ) {
+    return 'nova_poshta';
+  }
+
+  if (
+    cleaned === 'ukrposhta' ||
+    cleaned === 'ukr poshta' ||
+    cleaned === 'up' ||
+    cleaned === 'уп' ||
+    cleaned === 'укрпошта' ||
+    cleaned.includes('укрпошт') ||
+    cleaned.includes('ukrposht')
+  ) {
+    return 'ukrposhta';
+  }
+
+  return null;
+}
+
+export function getDeliveryMethodLabel(raw: string): string {
+  const normalized = normalizeDeliveryMethod(raw);
+  if (normalized) {
+    return DELIVERY_METHOD_LABELS[normalized];
+  }
+  return raw.trim() || DELIVERY_METHOD_LABELS.nova_poshta;
+}
 
 export function isValidPaymentMethod(value: unknown): value is PaymentMethod {
   return value === 'card_now' || value === 'after_confirm' || value === 'cod';
