@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createSupabasePublicClient } from "@/lib/supabase-server";
 import { escapeHtml, sendTelegramNotification } from "@/lib/telegram";
 
 export const dynamic = "force-dynamic";
@@ -25,32 +25,6 @@ interface SupabaseReviewRow {
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const submissionBuckets = new Map<string, number[]>();
-
-function getSupabaseConfig() {
-  const url = (
-    process.env.SUPABASE_URL ??
-    process.env.NEXT_PUBLIC_SUPABASE_URL ??
-    ""
-  ).trim();
-  const key = (
-    process.env.SUPABASE_ANON_KEY ??
-    process.env.SUPABASE_PUBLISHABLE_KEY ??
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
-    ""
-  ).trim();
-
-  return { url, key, isConfigured: Boolean(url && key) };
-}
-
-function createReviewSupabaseClient(url: string, key: string) {
-  return createClient(url, key, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-    },
-  });
-}
 
 function mapReviewRow(row: SupabaseReviewRow): ReviewItem {
   return {
@@ -107,9 +81,9 @@ function formatKyivTimestamp(): string {
 }
 
 export async function GET() {
-  const { url, key, isConfigured } = getSupabaseConfig();
+  const supabase = createSupabasePublicClient();
 
-  if (!isConfigured) {
+  if (!supabase) {
     return NextResponse.json(
       {
         ok: true,
@@ -124,7 +98,6 @@ export async function GET() {
   }
 
   try {
-    const supabase = createReviewSupabaseClient(url, key);
     const { data, error, count } = await supabase
       .from("olenia_reviews")
       .select("id, author_name, product_title, rating, comment, created_at", {
@@ -280,8 +253,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { url, key, isConfigured } = getSupabaseConfig();
-  if (!isConfigured) {
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
     return NextResponse.json(
       {
         ok: false,
@@ -295,7 +268,6 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const supabase = createReviewSupabaseClient(url, key);
     const { data, error } = await supabase
       .from("olenia_reviews")
       .insert({

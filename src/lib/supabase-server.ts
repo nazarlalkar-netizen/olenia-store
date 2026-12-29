@@ -7,19 +7,35 @@ function noStoreFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Res
   });
 }
 
-export function getSupabasePublicConfig() {
-  const url = (
-    process.env.SUPABASE_URL ??
-    process.env.NEXT_PUBLIC_SUPABASE_URL ??
-    ''
-  ).trim();
+export function sanitizeEnvValue(raw: string | undefined): string {
+  if (!raw) return '';
+  let value = raw.trim();
+  if (
+    value.length >= 2 &&
+    ((value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'")) ||
+      (value.startsWith('`') && value.endsWith('`')))
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+  return value;
+}
 
-  const anonKey = (
+function sanitizeSupabaseUrl(raw: string | undefined): string {
+  return sanitizeEnvValue(raw).replace(/\/+$/, '');
+}
+
+export function getSupabasePublicConfig() {
+  const url = sanitizeSupabaseUrl(
+    process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL
+  );
+
+  const anonKey = sanitizeEnvValue(
     process.env.SUPABASE_ANON_KEY ??
-    process.env.SUPABASE_PUBLISHABLE_KEY ??
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
-    ''
-  ).trim();
+      process.env.SUPABASE_PUBLISHABLE_KEY ??
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  );
 
   return {
     url,
@@ -29,17 +45,21 @@ export function getSupabasePublicConfig() {
 }
 
 export function getSupabaseAdminConfig() {
-  const url = (
-    process.env.SUPABASE_URL ??
-    process.env.NEXT_PUBLIC_SUPABASE_URL ??
-    ''
-  ).trim();
+  const url = sanitizeSupabaseUrl(
+    process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL
+  );
 
-  const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
+  // Суворо серверні ключі (новий sb_secret_... або legacy service_role JWT); ніколи не падаємо на anon
+  const rawSecretKey = sanitizeEnvValue(
+    process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY
+  );
+  const misconfiguredPublishableKey = rawSecretKey.startsWith('sb_publishable_');
+  const serviceRoleKey = misconfiguredPublishableKey ? '' : rawSecretKey;
 
   return {
     url,
     serviceRoleKey,
+    misconfiguredPublishableKey,
     isConfigured: Boolean(url && serviceRoleKey),
   };
 }
@@ -75,3 +95,4 @@ export function createSupabaseAdminClient(): SupabaseClient | null {
     },
   });
 }
+

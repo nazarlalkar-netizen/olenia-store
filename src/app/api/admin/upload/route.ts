@@ -5,7 +5,10 @@ import {
   OLENIA_MEDIA_BUCKET,
   extractOleniaMediaPath,
 } from '@/lib/product-utils';
-import { createSupabaseAdminClient } from '@/lib/supabase-server';
+import {
+  createSupabaseAdminClient,
+  getSupabaseAdminConfig,
+} from '@/lib/supabase-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,14 +25,16 @@ export async function POST(request: NextRequest) {
   const authError = await requireAdminAuth(request);
   if (authError) return authError;
 
+  const adminConfig = getSupabaseAdminConfig();
   const supabase = createSupabaseAdminClient();
   if (!supabase) {
     return NextResponse.json(
       {
         ok: false,
         serviceKeyMissing: true,
-        error:
-          'Для завантаження фото потрібно додати SUPABASE_SERVICE_ROLE_KEY у налаштуваннях Vercel.',
+        error: adminConfig.misconfiguredPublishableKey
+          ? 'У змінну SUPABASE_SERVICE_ROLE_KEY додано публічний ключ (sb_publishable_...). Замініть його на секретний ключ (sb_secret_... або service_role) у налаштуваннях Vercel.'
+          : 'Для завантаження фото потрібно додати SUPABASE_SERVICE_ROLE_KEY у налаштуваннях Vercel.',
       },
       { status: 503 }
     );
@@ -124,14 +129,16 @@ export async function DELETE(request: NextRequest) {
   const authError = await requireAdminAuth(request);
   if (authError) return authError;
 
+  const adminConfig = getSupabaseAdminConfig();
   const supabase = createSupabaseAdminClient();
   if (!supabase) {
     return NextResponse.json(
       {
         ok: false,
         serviceKeyMissing: true,
-        error:
-          'Для видалення фото зі сховища потрібно додати SUPABASE_SERVICE_ROLE_KEY у налаштуваннях Vercel.',
+        error: adminConfig.misconfiguredPublishableKey
+          ? 'У змінну SUPABASE_SERVICE_ROLE_KEY додано публічний ключ (sb_publishable_...). Замініть його на секретний ключ (sb_secret_... або service_role) у налаштуваннях Vercel.'
+          : 'Для видалення фото зі сховища потрібно додати SUPABASE_SERVICE_ROLE_KEY у налаштуваннях Vercel.',
       },
       { status: 503 }
     );

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdminAuth } from '@/lib/admin-auth';
 import {
   createSupabaseAdminClient,
-  createSupabasePublicClient,
+  getSupabaseAdminConfig,
 } from '@/lib/supabase-server';
 
 export const dynamic = 'force-dynamic';
@@ -22,21 +22,32 @@ export async function GET(request: NextRequest) {
   const authError = await requireAdminAuth(request);
   if (authError) return authError;
 
-  const adminClient = createSupabaseAdminClient();
-  const client = adminClient ?? createSupabasePublicClient();
+  const adminConfig = getSupabaseAdminConfig();
+  if (adminConfig.misconfiguredPublishableKey) {
+    return NextResponse.json(
+      {
+        ok: false,
+        serviceKeyConfigured: false,
+        error:
+          'У змінну SUPABASE_SERVICE_ROLE_KEY додано публічний ключ (sb_publishable_...). Замініть його на секретний ключ (sb_secret_... або service_role) у налаштуваннях Vercel.',
+      },
+      { status: 500 }
+    );
+  }
 
-  if (!client) {
+  const adminClient = createSupabaseAdminClient();
+  if (!adminClient) {
     return NextResponse.json(
       {
         ok: true,
-        serviceKeyConfigured: Boolean(adminClient),
+        serviceKeyConfigured: false,
         reviews: [],
       },
       { status: 200 }
     );
   }
 
-  const { data, error } = await client
+  const { data, error } = await adminClient
     .from('olenia_reviews')
     .select('id, author_name, product_title, rating, comment, is_published, created_at')
     .order('created_at', { ascending: false })
@@ -63,7 +74,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(
     {
       ok: true,
-      serviceKeyConfigured: Boolean(adminClient),
+      serviceKeyConfigured: true,
       reviews,
     },
     { status: 200 }
@@ -73,6 +84,19 @@ export async function GET(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const authError = await requireAdminAuth(request);
   if (authError) return authError;
+
+  const adminConfig = getSupabaseAdminConfig();
+  if (adminConfig.misconfiguredPublishableKey) {
+    return NextResponse.json(
+      {
+        ok: false,
+        serviceKeyMissing: true,
+        error:
+          'У змінну SUPABASE_SERVICE_ROLE_KEY додано публічний ключ (sb_publishable_...). Замініть його на секретний ключ (sb_secret_... або service_role) у налаштуваннях Vercel.',
+      },
+      { status: 503 }
+    );
+  }
 
   const supabase = createSupabaseAdminClient();
   if (!supabase) {

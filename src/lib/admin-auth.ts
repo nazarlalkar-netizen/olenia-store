@@ -1,12 +1,13 @@
 import crypto from 'node:crypto';
 import { cookies } from 'next/headers';
 import { NextResponse, type NextRequest } from 'next/server';
+import { sanitizeEnvValue } from './supabase-server';
 
 export const ADMIN_COOKIE_NAME = 'olenia_admin_session';
 export const ADMIN_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 днів
 
 function getAdminPassword(): string {
-  return (process.env.ADMIN_PASSWORD ?? '').trim();
+  return sanitizeEnvValue(process.env.ADMIN_PASSWORD);
 }
 
 export function isAdminPasswordConfigured(): boolean {
@@ -14,12 +15,14 @@ export function isAdminPasswordConfigured(): boolean {
 }
 
 function getSigningSecret(): string {
-  const explicitSecret = (process.env.ADMIN_SESSION_SECRET ?? '').trim();
+  const explicitSecret = sanitizeEnvValue(process.env.ADMIN_SESSION_SECRET);
   if (explicitSecret.length >= 16) {
     return explicitSecret;
   }
   const password = getAdminPassword();
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
+  const serviceKey = sanitizeEnvValue(
+    process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY
+  );
   return crypto
     .createHash('sha256')
     .update(`olenia-admin-session-v1:${password}:${serviceKey}`)

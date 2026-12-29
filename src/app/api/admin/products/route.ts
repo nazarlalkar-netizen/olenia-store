@@ -19,7 +19,10 @@ import {
   sanitizeSpecs,
   slugifyProductTitle,
 } from '@/lib/product-utils';
-import { createSupabaseAdminClient } from '@/lib/supabase-server';
+import {
+  createSupabaseAdminClient,
+  getSupabaseAdminConfig,
+} from '@/lib/supabase-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,12 +30,14 @@ const SELECT_COLUMNS =
   'id, slug, title, category, subcategory, audience, status, price, images, video, specs, description, styling_tip, recommended_ids, featured, sort_order, is_visible, created_at, updated_at';
 
 function missingServiceKeyResponse() {
+  const adminConfig = getSupabaseAdminConfig();
   return NextResponse.json(
     {
       ok: false,
       serviceKeyMissing: true,
-      error:
-        'Для збереження та редагування товарів потрібно додати SUPABASE_SERVICE_ROLE_KEY у налаштуваннях Vercel.',
+      error: adminConfig.misconfiguredPublishableKey
+        ? 'У змінну SUPABASE_SERVICE_ROLE_KEY додано публічний ключ (sb_publishable_...). Замініть його на секретний ключ (sb_secret_... або service_role) у налаштуваннях Vercel.'
+        : 'Для збереження та редагування товарів потрібно додати SUPABASE_SERVICE_ROLE_KEY у налаштуваннях Vercel.',
     },
     { status: 503 }
   );
@@ -78,6 +83,19 @@ async function cleanupUnusedMediaPaths(
 export async function GET(request: NextRequest) {
   const authError = await requireAdminAuth(request);
   if (authError) return authError;
+
+  const adminConfig = getSupabaseAdminConfig();
+  if (adminConfig.misconfiguredPublishableKey) {
+    return NextResponse.json(
+      {
+        ok: false,
+        serviceKeyConfigured: false,
+        error:
+          'У змінну SUPABASE_SERVICE_ROLE_KEY додано публічний ключ (sb_publishable_...). Замініть його на секретний ключ (sb_secret_... або service_role) у налаштуваннях Vercel.',
+      },
+      { status: 500 }
+    );
+  }
 
   const supabase = createSupabaseAdminClient();
   if (!supabase) {
