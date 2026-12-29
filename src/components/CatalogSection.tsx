@@ -9,7 +9,6 @@ import {
 } from '@/config/brand';
 import {
   CATALOG_CATEGORIES,
-  products,
   type Product,
   type ProductAudience,
   type ProductCategoryId,
@@ -25,6 +24,7 @@ export interface CatalogFilterState {
 }
 
 interface CatalogSectionProps {
+  products: Product[];
   filter: CatalogFilterState;
   onFilterChange: (next: CatalogFilterState) => void;
   onSelectProduct: (product: Product) => void;
@@ -39,6 +39,7 @@ const AUDIENCE_LABELS: Record<'all' | ProductAudience, string> = {
 };
 
 export function CatalogSection({
+  products,
   filter,
   onFilterChange,
   onSelectProduct,
@@ -73,14 +74,14 @@ export function CatalogSection({
             if (item.audience !== 'women' && item.audience !== 'unisex') return false;
           } else if (filter.audience === 'men') {
             if (item.audience !== 'men' && item.audience !== 'unisex') return false;
-          } else if (item.audience === 'unisex') {
+          } else if (filter.audience === 'unisex') {
             if (item.audience !== 'unisex') return false;
           }
         }
       }
       return true;
     });
-  }, [filter]);
+  }, [products, filter]);
 
   const setCategory = (category: 'all' | ProductCategoryId) => {
     onFilterChange({
@@ -522,19 +523,28 @@ function ProductCard({ product, index, reducedMotion, onSelect }: ProductCardPro
       >
         {/* Фотоконтейнер із єдиною пропорцією aspect-[4/5] */}
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#FCFBF8] border border-[#A67B51]/35 group-hover:border-[#A67B51] group-hover:shadow-[0_14px_34px_-18px_rgba(42,38,35,0.28)] transition-all duration-300">
-          <img
-            src={primaryImage}
-            alt={product.name}
-            width={800}
-            height={1000}
-            loading="lazy"
-            className={`h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.04] ${
-              hasSecondary ? 'group-hover:opacity-0' : ''
-            }`}
-          />
+          {primaryImage ? (
+            <img
+              src={primaryImage}
+              alt={product.name}
+              width={800}
+              height={1000}
+              loading="lazy"
+              className={`h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.04] ${
+                hasSecondary ? 'group-hover:opacity-0' : ''
+              }`}
+            />
+          ) : (
+            <div className="h-full w-full flex flex-col items-center justify-center gap-2 bg-[#F6F1EA] text-[#6D5034] p-4">
+              <OleniaFlower className="w-12 h-11 text-[#A67B51]" />
+              <span className="font-serif italic text-xs text-center">
+                Фото готується
+              </span>
+            </div>
+          )}
 
           {/* Друге фото на hover (десктоп кроссфейд: лукбук -> деталь/другий ракурс) */}
-          {hasSecondary && (
+          {hasSecondary && secondaryImage && (
             <img
               src={secondaryImage}
               alt=""

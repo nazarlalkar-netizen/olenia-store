@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { brandConfig, buildTelegramDirectUrl } from '@/config/brand';
-import { products } from '@/data/products';
+import { products as fallbackProducts, type Product } from '@/data/products';
 import { OleniaFlower } from './OleniaFlower';
 
 export interface ReviewItem {
@@ -84,7 +84,11 @@ function StarRow({
   );
 }
 
-export function ReviewsSection() {
+export function ReviewsSection({
+  products = fallbackProducts,
+}: {
+  products?: Product[];
+}) {
   const prefersReducedMotion = useReducedMotion();
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<'supabase' | 'fallback'>('supabase');
@@ -111,7 +115,7 @@ export function ReviewsSection() {
   const [formError, setFormError] = useState<string | null>(null);
   const [justSubmittedName, setJustSubmittedName] = useState<string | null>(null);
 
-  const productTitles = useMemo(() => products.map((p) => p.name), []);
+  const productTitles = useMemo(() => products.map((p) => p.name), [products]);
 
   useEffect(() => {
     let cancelled = false;

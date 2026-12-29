@@ -15,18 +15,20 @@ import {
   brandConfig,
   buildTelegramProductInquiryUrl,
 } from '@/config/brand';
-import { getRecommendedProducts, type Product } from '@/data/products';
+import type { Product } from '@/data/products';
 import { useCart } from './CartProvider';
 import { OleniaFlower } from './OleniaFlower';
 
 interface ProductModalProps {
   product: Product | null;
+  allProducts: Product[];
   onClose: () => void;
   onSwitchProduct: (product: Product) => void;
 }
 
 export function ProductModal({
   product,
+  allProducts,
   onClose,
   onSwitchProduct,
 }: ProductModalProps) {
@@ -62,6 +64,7 @@ export function ProductModal({
         <ProductModalBody
           key={product.id}
           product={product}
+          allProducts={allProducts}
           onClose={onClose}
           onSwitchProduct={onSwitchProduct}
         />
@@ -72,10 +75,12 @@ export function ProductModal({
 
 function ProductModalBody({
   product,
+  allProducts,
   onClose,
   onSwitchProduct,
 }: {
   product: Product;
+  allProducts: Product[];
   onClose: () => void;
   onSwitchProduct: (product: Product) => void;
 }) {
@@ -97,8 +102,11 @@ function ProductModalBody({
   }, [product]);
 
   const recommended = useMemo(
-    () => getRecommendedProducts(product.recommendedIds),
-    [product.recommendedIds]
+    () =>
+      product.recommendedIds
+        .map((id) => allProducts.find((item) => item.id === id))
+        .filter((item): item is Product => Boolean(item)),
+    [product.recommendedIds, allProducts]
   );
 
   useEffect(() => {
@@ -167,34 +175,41 @@ function ProductModalBody({
                 aria-roledescription="carousel"
                 aria-label="Фотогалерея виробу"
               >
-                {mediaSlides.map((slide, idx) => (
-                  <div
-                    key={`${product.id}-m-${idx}`}
-                    role="group"
-                    aria-roledescription="slide"
-                    aria-label={`${idx + 1} з ${mediaSlides.length}`}
-                    className="w-full shrink-0 snap-center aspect-[4/5] bg-[#EDE5D9]"
-                  >
-                    {slide.type === 'image' ? (
-                      <img
-                        src={slide.src}
-                        alt={`${product.name} — ракурс ${idx + 1}`}
-                        width={800}
-                        height={1000}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <video
-                        src={slide.src}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="h-full w-full object-cover"
-                      />
-                    )}
+                {mediaSlides.length > 0 ? (
+                  mediaSlides.map((slide, idx) => (
+                    <div
+                      key={`${product.id}-m-${idx}`}
+                      role="group"
+                      aria-roledescription="slide"
+                      aria-label={`${idx + 1} з ${mediaSlides.length}`}
+                      className="w-full shrink-0 snap-center aspect-[4/5] bg-[#EDE5D9]"
+                    >
+                      {slide.type === 'image' ? (
+                        <img
+                          src={slide.src}
+                          alt={`${product.name} — ракурс ${idx + 1}`}
+                          width={800}
+                          height={1000}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <video
+                          src={slide.src}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="h-full w-full object-cover"
+                        />
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <div className="w-full shrink-0 aspect-[4/5] bg-[#EDE5D9] flex flex-col items-center justify-center gap-2 text-[#6D5034]">
+                    <OleniaFlower className="w-14 h-13 text-[#A67B51]" />
+                    <span className="font-serif italic text-sm">Фото готується</span>
                   </div>
-                ))}
+                )}
               </div>
 
               {mediaSlides.length > 1 && (
@@ -220,7 +235,12 @@ function ProductModalBody({
             {/* Десктоп головне фото + мініатюри */}
             <div className="hidden lg:block space-y-3">
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#EDE5D9] border border-[#A67B51]/25">
-                {mediaSlides[activeSlide]?.type === 'video' ? (
+                {mediaSlides.length === 0 ? (
+                  <div className="h-full w-full flex flex-col items-center justify-center gap-2 text-[#6D5034]">
+                    <OleniaFlower className="w-16 h-15 text-[#A67B51]" />
+                    <span className="font-serif italic text-sm">Фото готується</span>
+                  </div>
+                ) : mediaSlides[activeSlide]?.type === 'video' ? (
                   <video
                     src={mediaSlides[activeSlide].src}
                     autoPlay
@@ -470,13 +490,19 @@ function ProductModalBody({
                       className="group text-left rounded-xl border border-[#A67B51]/25 bg-[#F6F1EA]/55 p-2 hover:border-[#A67B51] transition-colors cursor-pointer"
                     >
                       <div className="aspect-[4/5] w-full overflow-hidden rounded-lg bg-[#EDE5D9] mb-2">
-                        <img
-                          src={rec.images[0]}
-                          alt={rec.name}
-                          width={320}
-                          height={400}
-                          className="h-full w-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
-                        />
+                        {rec.images[0] ? (
+                          <img
+                            src={rec.images[0]}
+                            alt={rec.name}
+                            width={320}
+                            height={400}
+                            className="h-full w-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="h-full w-full flex items-center justify-center">
+                            <OleniaFlower className="w-8 h-8 text-[#A67B51]" />
+                          </div>
+                        )}
                       </div>
                       <p className="font-serif text-sm text-[#2A2623] leading-snug line-clamp-2 group-hover:text-[#424D35]">
                         {rec.name}

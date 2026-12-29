@@ -349,13 +349,19 @@ export function CartDrawer() {
                     className="flex gap-3.5 rounded-xl bg-[#FCFBF8] border border-[#A67B51]/25 p-3"
                   >
                     <div className="w-20 aspect-[4/5] shrink-0 overflow-hidden rounded-lg bg-[#EDE5D9]">
-                      <img
-                        src={product.images[0]}
-                        alt={product.name}
-                        width={160}
-                        height={200}
-                        className="h-full w-full object-cover"
-                      />
+                      {product.images[0] ? (
+                        <img
+                          src={product.images[0]}
+                          alt={product.name}
+                          width={160}
+                          height={200}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="h-full w-full flex items-center justify-center">
+                          <OleniaFlower className="w-7 h-7 text-[#A67B51]" />
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex-1 min-w-0 flex flex-col justify-between">

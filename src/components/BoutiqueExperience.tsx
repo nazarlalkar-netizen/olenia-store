@@ -3,7 +3,7 @@
 import React, { useCallback, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check } from 'lucide-react';
-import { products, type Product } from '@/data/products';
+import { products as fallbackProducts, type Product } from '@/data/products';
 import { CartProvider, useCart } from './CartProvider';
 import { Header, type CatalogNavigationTarget } from './Header';
 import { HeroSection } from './HeroSection';
@@ -54,7 +54,13 @@ function CartToast() {
   );
 }
 
-export function BoutiqueExperience() {
+interface BoutiqueExperienceProps {
+  catalogProducts?: Product[];
+}
+
+export function BoutiqueExperience({
+  catalogProducts = fallbackProducts,
+}: BoutiqueExperienceProps) {
   const [filter, setFilter] = useState<CatalogFilterState>({
     category: 'all',
     subcategory: 'all',
@@ -92,7 +98,7 @@ export function BoutiqueExperience() {
   );
 
   return (
-    <CartProvider catalogProducts={products}>
+    <CartProvider catalogProducts={catalogProducts}>
       <div className="relative min-h-dvh flex flex-col linen-backdrop silk-grain">
         <Header
           onNavigateCatalog={handleNavigateCatalog}
@@ -106,6 +112,7 @@ export function BoutiqueExperience() {
           />
 
           <CatalogSection
+            products={catalogProducts}
             filter={filter}
             onFilterChange={setFilter}
             onSelectProduct={setSelectedProduct}
@@ -116,7 +123,7 @@ export function BoutiqueExperience() {
 
           <BrandStorySection />
 
-          <ReviewsSection />
+          <ReviewsSection products={catalogProducts} />
 
           <CustomOrderSection />
         </main>
@@ -128,6 +135,7 @@ export function BoutiqueExperience() {
 
         <ProductModal
           product={selectedProduct}
+          allProducts={catalogProducts}
           onClose={() => setSelectedProduct(null)}
           onSwitchProduct={(next) => setSelectedProduct(next)}
         />
