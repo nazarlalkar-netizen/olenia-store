@@ -10,6 +10,7 @@ import {
   Loader2,
   Star,
   Trash2,
+  Video,
 } from 'lucide-react';
 import {
   CATALOG_CATEGORIES,
@@ -18,6 +19,7 @@ import {
   type ProductStatus,
 } from '@/data/products';
 import { compressImageForUpload } from '@/lib/client-image-compress';
+import { uploadProductVideoDirect } from '@/lib/client-video-upload';
 import {
   DEFAULT_PRODUCT_AUTHOR,
   getSubcategoriesForCategory,
@@ -44,6 +46,7 @@ export function ProductEditor({
   const headingId = useId();
   const deleteDialogRef = useRef<HTMLDialogElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const videoInputRef = useRef<HTMLInputElement | null>(null);
   const sessionUploadedUrlsRef = useRef<Set<string>>(new Set());
 
   const [name, setName] = useState(initialProduct?.name ?? '');
@@ -68,6 +71,7 @@ export function ProductEditor({
     initialProduct?.isVisible ?? true
   );
   const [images, setImages] = useState<string[]>(initialProduct?.images ?? []);
+  const [videoUrl, setVideoUrl] = useState<string>(initialProduct?.video ?? '');
   const [description, setDescription] = useState(initialProduct?.description ?? '');
   const [stylingNote, setStylingNote] = useState(initialProduct?.stylingNote ?? '');
   const [size, setSize] = useState(initialProduct?.specs.size ?? '');
@@ -80,6 +84,7 @@ export function ProductEditor({
 
   const [specsOpen, setSpecsOpen] = useState(isNew);
   const [uploadingStatus, setUploadingStatus] = useState<string | null>(null);
+  const [videoUploadProgress, setVideoUploadProgress] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -200,9 +205,77 @@ export function ProductEditor({
     }
   };
 
+  const handleVideoSelected = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const selected = event.target.files?.[0];
+    event.target.value = '';
+    if (!selected) return;
+
+    setErrorMsg(null);
+    setSavedSuccess(false);
+
+    if (!serviceKeyConfigured) {
+      setErrorMsg(
+        'Щоб завантажувати відео з телефону, додайте SUPABASE_SERVICE_ROLE_KEY у налаштуваннях Vercel.'
+      );
+      return;
+    }
+
+    const previousSessionVideo =
+      videoUrl && sessionUploadedUrlsRef.current.has(videoUrl) ? videoUrl : null;
+
+    setVideoUploadProgress(2);
+    try {
+      const uploaded = await uploadProductVideoDirect(selected, (pct) => {
+        setVideoUploadProgress(pct);
+      });
+
+      sessionUploadedUrlsRef.current.add(uploaded.publicUrl);
+      setVideoUrl(uploaded.publicUrl);
+
+      if (previousSessionVideo && previousSessionVideo !== uploaded.publicUrl) {
+        sessionUploadedUrlsRef.current.delete(previousSessionVideo);
+        void fetch('/api/admin/upload', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: previousSessionVideo }),
+        }).catch(() => {});
+      }
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Не вдалося завантажити відео.'
+      );
+    } finally {
+      setVideoUploadProgress(null);
+    }
+  };
+
+  const handleRemoveVideo = async () => {
+    const currentVideo = videoUrl.trim();
+    if (!currentVideo) return;
+
+    setSavedSuccess(false);
+    setVideoUrl('');
+
+    // Якщо це щойно завантажене відео в межах незбереженої форми — чистимо зі сховища одразу
+    if (sessionUploadedUrlsRef.current.has(currentVideo)) {
+      sessionUploadedUrlsRef.current.delete(currentVideo);
+      try {
+        await fetch('/api/admin/upload', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: currentVideo }),
+        });
+      } catch {
+        // Не блокуємо інтерфейс; старе збережене відео видалиться при натисканні «Зберегти зміни»
+      }
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (saving || uploadingStatus) return;
+    if (saving || uploadingStatus || videoUploadProgress !== null) return;
 
     const cleanName = name.trim();
     if (cleanName.length < 2) {
@@ -236,6 +309,7 @@ export function ProductEditor({
         audience,
         isVisible,
         images,
+        video: videoUrl.trim() || null,
         description: description.trim(),
         stylingNote: stylingNote.trim(),
         specs: {
@@ -441,6 +515,105 @@ export function ProductEditor({
                 Натисніть, щоб обрати одне або кілька фото з галереї телефону
               </span>
             </button>
+          )}
+        </section>
+
+        {/* 1.5 ВІДЕО ВИРОБУ */}
+        <section className="rounded-2xl border border-[#A67B51]/45 bg-[#FCFBF8] p-4 sm:p-6 space-y-4 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 className="font-serif text-xl sm:text-2xl text-[#2A2623]">
+                Відео виробу (необов’язково)
+              </h3>
+              <p className="text-xs sm:text-sm text-[#5A514A] mt-0.5">
+                Найкраще підходять вертикальні відео 10–30 сек (MP4, WebM або MOV до 50 МБ).
+              </p>
+            </div>
+
+            <div>
+              <input
+                ref={videoInputRef}
+                id="admin-video-upload"
+                type="file"
+                accept="video/mp4,video/webm,video/quicktime,video/*"
+                onChange={handleVideoSelected}
+                className="visually-hidden"
+              />
+              <button
+                type="button"
+                onClick={() => videoInputRef.current?.click()}
+                disabled={videoUploadProgress !== null}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-[#424D35] bg-[#FCFBF8] text-[#2F3727] text-sm font-medium hover:bg-[#424D35] hover:text-[#FCFBF8] disabled:opacity-60 transition-colors cursor-pointer min-h-[48px]"
+              >
+                {videoUploadProgress !== null ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Video className="w-4 h-4" strokeWidth={1.7} />
+                )}
+                <span>
+                  {videoUrl.trim() ? 'Замінити відео' : '+ Додати відео з телефону'}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {videoUploadProgress !== null && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-xl border border-[#424D35]/30 bg-[#424D35]/8 px-4 py-3 space-y-2"
+            >
+              <div className="flex items-center justify-between text-xs sm:text-sm text-[#2F3727] font-medium">
+                <span className="inline-flex items-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                  Завантаження відео у сховище…
+                </span>
+                <span className="tabular-nums">{videoUploadProgress}%</span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-[#A67B51]/25 overflow-hidden">
+                <div
+                  className="h-full bg-[#424D35] transition-all duration-200"
+                  style={{ width: `${Math.min(100, Math.max(4, videoUploadProgress))}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {videoUrl.trim() ? (
+            <div className="flex flex-col sm:flex-row sm:items-end gap-4 rounded-xl border border-[#A67B51]/35 bg-[#F6F1EA] p-3.5">
+              <div className="relative w-full max-w-[240px] aspect-[4/5] rounded-lg overflow-hidden bg-[#2A2623] border border-[#A67B51]/30 shrink-0">
+                <video
+                  src={videoUrl.trim()}
+                  poster={images[0] || undefined}
+                  width={480}
+                  height={600}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+
+              <div className="flex-1 flex flex-col justify-between gap-3">
+                <p className="text-xs text-[#5A514A] leading-relaxed">
+                  На вітрині з’явиться акуратна позначка «Відео», а у картці товару покупець зможе переглянути ролик зі звуком чи без.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => void handleRemoveVideo()}
+                  disabled={videoUploadProgress !== null}
+                  className="w-full sm:w-auto self-start inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#9E4747]/35 bg-[#FCFBF8] text-xs sm:text-sm font-medium text-[#8C3333] hover:bg-[#9E4747]/10 disabled:opacity-60 transition-colors cursor-pointer min-h-[44px]"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>Видалити відео</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-[#6B615A] italic">
+              Якщо відео не додано, у картці показуватимуться лише фотографії.
+            </p>
           )}
         </section>
 
@@ -807,7 +980,7 @@ export function ProductEditor({
 
           <button
             type="submit"
-            disabled={saving || Boolean(uploadingStatus)}
+            disabled={saving || Boolean(uploadingStatus) || videoUploadProgress !== null}
             className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#424D35] text-[#FCFBF8] text-sm sm:text-base font-medium hover:bg-[#2F3727] disabled:opacity-60 transition-colors cursor-pointer min-h-[52px]"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}

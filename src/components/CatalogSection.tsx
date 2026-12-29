@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { LayoutGrid, Rows3, Send, Sparkles, SlidersHorizontal, X } from 'lucide-react';
+import { LayoutGrid, Play, Rows3, Send, Sparkles, SlidersHorizontal, X } from 'lucide-react';
 import {
   brandConfig,
   buildTelegramSubcategoryInquiryUrl,
@@ -568,6 +568,16 @@ function ProductCard({ product, index, reducedMotion, onSelect }: ProductCardPro
               </span>
             )}
           </div>
+
+          {/* Мінімалістичний бейдж «Відео» якщо додано відео виробу */}
+          {product.video && (
+            <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#2A2623]/80 backdrop-blur-xs text-[#FCFBF8] border border-[#FCFBF8]/25 text-[10px] sm:text-[11px] tracking-[0.06em] uppercase font-medium shadow-xs">
+                <Play className="w-2.5 h-2.5 fill-current" />
+                <span>Відео</span>
+              </span>
+            </div>
+          )}
 
           {/* Ненав'язлива підказка на десктопному hover */}
           <div className="hidden sm:flex absolute inset-x-3 bottom-3 justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 pointer-events-none">

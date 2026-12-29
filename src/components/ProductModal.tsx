@@ -5,7 +5,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Film,
+  Play,
   Send,
   ShoppingBag,
   Sparkles,
@@ -173,7 +173,7 @@ function ProductModalBody({
                 className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar overscroll-x-contain"
                 role="region"
                 aria-roledescription="carousel"
-                aria-label="Фотогалерея виробу"
+                aria-label="Фотогалерея та відео виробу"
               >
                 {mediaSlides.length > 0 ? (
                   mediaSlides.map((slide, idx) => (
@@ -195,11 +195,13 @@ function ProductModalBody({
                       ) : (
                         <video
                           src={slide.src}
-                          autoPlay
-                          loop
-                          muted
+                          poster={product.images[0] || undefined}
+                          controls
                           playsInline
-                          className="h-full w-full object-cover"
+                          preload="metadata"
+                          width={800}
+                          height={1000}
+                          className="h-full w-full object-contain bg-[#221E1B]"
                         />
                       )}
                     </div>
@@ -213,20 +215,51 @@ function ProductModalBody({
               </div>
 
               {mediaSlides.length > 1 && (
-                <div className="absolute bottom-3.5 inset-x-0 flex items-center justify-center gap-2">
-                  {mediaSlides.map((_, idx) => (
+                <div className="px-4 py-2.5 bg-[#F6F1EA] flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+                  {mediaSlides.map((slide, idx) => (
                     <button
-                      key={idx}
+                      key={`${product.id}-mthumb-${idx}`}
                       type="button"
                       onClick={() => scrollToSlide(idx)}
-                      aria-label={`Показати фото ${idx + 1}`}
+                      aria-label={
+                        slide.type === 'video'
+                          ? 'Показати відео виробу'
+                          : `Показати фото ${idx + 1}`
+                      }
                       aria-current={activeSlide === idx ? 'true' : undefined}
-                      className={`h-2 rounded-full transition-all ${
+                      className={`relative w-14 aspect-[4/5] shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer ${
                         activeSlide === idx
-                          ? 'w-6 bg-[#2A2623]'
-                          : 'w-2 bg-[#FCFBF8]/80 border border-[#2A2623]/30'
+                          ? 'border-[#2A2623] ring-1 ring-[#2A2623]'
+                          : 'border-[#A67B51]/35 opacity-80'
                       }`}
-                    />
+                    >
+                      {slide.type === 'video' ? (
+                        <div className="relative flex h-full w-full flex-col items-center justify-center bg-[#2A2623] text-[#FCFBF8] gap-1">
+                          {product.images[0] && (
+                            <img
+                              src={product.images[0]}
+                              alt=""
+                              aria-hidden="true"
+                              className="absolute inset-0 h-full w-full object-cover opacity-40"
+                            />
+                          )}
+                          <span className="relative z-10 inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#FCFBF8]/90 text-[#2A2623]">
+                            <Play className="w-3 h-3 fill-current ml-0.5" />
+                          </span>
+                          <span className="relative z-10 text-[9px] uppercase tracking-wider font-medium">
+                            Відео
+                          </span>
+                        </div>
+                      ) : (
+                        <img
+                          src={slide.src}
+                          alt=""
+                          width={112}
+                          height={140}
+                          className="h-full w-full object-cover"
+                        />
+                      )}
+                    </button>
                   ))}
                 </div>
               )}
@@ -243,11 +276,13 @@ function ProductModalBody({
                 ) : mediaSlides[activeSlide]?.type === 'video' ? (
                   <video
                     src={mediaSlides[activeSlide].src}
-                    autoPlay
-                    loop
-                    muted
+                    poster={product.images[0] || undefined}
+                    controls
                     playsInline
-                    className="h-full w-full object-cover"
+                    preload="metadata"
+                    width={800}
+                    height={1000}
+                    className="h-full w-full object-contain bg-[#221E1B]"
                   />
                 ) : (
                   <img
@@ -268,7 +303,7 @@ function ProductModalBody({
                           prev === 0 ? mediaSlides.length - 1 : prev - 1
                         )
                       }
-                      aria-label="Попереднє фото"
+                      aria-label="Попередній кадр"
                       className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FCFBF8]/88 backdrop-blur-xs border border-[#A67B51]/40 flex items-center justify-center text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
@@ -280,7 +315,7 @@ function ProductModalBody({
                           prev === mediaSlides.length - 1 ? 0 : prev + 1
                         )
                       }
-                      aria-label="Наступне фото"
+                      aria-label="Наступний кадр"
                       className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FCFBF8]/88 backdrop-blur-xs border border-[#A67B51]/40 flex items-center justify-center text-[#2A2623] hover:bg-[#2A2623] hover:text-[#FCFBF8] transition-colors cursor-pointer"
                     >
                       <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
@@ -296,7 +331,11 @@ function ProductModalBody({
                       key={`${product.id}-thumb-${idx}`}
                       type="button"
                       onClick={() => setActiveSlide(idx)}
-                      aria-label={`Обрати кадр ${idx + 1}`}
+                      aria-label={
+                        slide.type === 'video'
+                          ? 'Обрати відео виробу'
+                          : `Обрати кадр ${idx + 1}`
+                      }
                       className={`relative w-20 aspect-[4/5] shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer ${
                         activeSlide === idx
                           ? 'border-[#2A2623] ring-1 ring-[#2A2623]'
@@ -304,8 +343,21 @@ function ProductModalBody({
                       }`}
                     >
                       {slide.type === 'video' ? (
-                        <div className="flex h-full w-full items-center justify-center bg-[#2A2623] text-[#FCFBF8]">
-                          <Film className="w-5 h-5" />
+                        <div className="relative flex h-full w-full flex-col items-center justify-center gap-1 bg-[#2A2623] text-[#FCFBF8]">
+                          {product.images[0] && (
+                            <img
+                              src={product.images[0]}
+                              alt=""
+                              aria-hidden="true"
+                              className="absolute inset-0 h-full w-full object-cover opacity-40"
+                            />
+                          )}
+                          <span className="relative z-10 inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#FCFBF8]/92 text-[#2A2623] shadow-xs">
+                            <Play className="w-4 h-4 fill-current ml-0.5" />
+                          </span>
+                          <span className="relative z-10 text-[10px] uppercase tracking-wider font-medium">
+                            Відео
+                          </span>
                         </div>
                       ) : (
                         <img

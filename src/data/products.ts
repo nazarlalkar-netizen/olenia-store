@@ -33,6 +33,8 @@ export interface ProductSpecs {
 export interface Product {
   /** Унікальний ідентифікатор товару (латиницею без пробілів) */
   id: string;
+  /** Читабельний slug для посилань ?product=<slug> (опційно, за замовчуванням id) */
+  slug?: string;
   /** Назва виробу */
   name: string;
   /** Основна категорія каталогу */

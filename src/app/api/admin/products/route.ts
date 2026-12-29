@@ -58,16 +58,24 @@ async function cleanupUnusedMediaPaths(
   if (uniquePaths.length === 0) return;
 
   try {
-    let query = supabase.from('olenia_products').select('id, images');
+    let query = supabase.from('olenia_products').select('id, images, video');
     if (excludeProductId) {
       query = query.neq('id', excludeProductId);
     }
     const { data } = await query;
     const stillUsedPaths = new Set<string>();
-    for (const row of (data ?? []) as Array<{ id: string; images: string[] | null }>) {
+    for (const row of (data ?? []) as Array<{
+      id: string;
+      images: string[] | null;
+      video: string | null;
+    }>) {
       for (const img of row.images ?? []) {
         const path = extractOleniaMediaPath(img);
         if (path) stillUsedPaths.add(path);
+      }
+      if (row.video) {
+        const videoPath = extractOleniaMediaPath(row.video);
+        if (videoPath) stillUsedPaths.add(videoPath);
       }
     }
 
@@ -78,6 +86,16 @@ async function cleanupUnusedMediaPaths(
   } catch (err) {
     console.warn('[OLENIA admin cleanupUnusedMediaPaths]', err);
   }
+}
+
+function sanitizeVideoUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (!trimmed.startsWith('https://') && !trimmed.startsWith('/')) {
+    return null;
+  }
+  return trimmed.slice(0, 600);
 }
 
 export async function GET(request: NextRequest) {
@@ -192,8 +210,7 @@ export async function POST(request: NextRequest) {
   const description = String(rawBody.description ?? '').trim().slice(0, 4000);
   const stylingRaw = String(rawBody.stylingNote ?? rawBody.styling_tip ?? '').trim();
   const stylingTip = stylingRaw ? stylingRaw.slice(0, 1200) : null;
-  const videoRaw = String(rawBody.video ?? '').trim();
-  const video = videoRaw ? videoRaw.slice(0, 600) : null;
+  const video = sanitizeVideoUrl(rawBody.video);
   const isVisible = rawBody.isVisible === undefined ? true : Boolean(rawBody.isVisible);
   const recommendedIds = Array.isArray(rawBody.recommendedIds)
     ? rawBody.recommendedIds.filter((s): s is string => typeof s === 'string' && s.trim().length > 0).slice(0, 6)
@@ -353,11 +370,11 @@ export async function PATCH(request: NextRequest) {
     updates.price = priceResult.value;
   }
 
-  let removedImages: string[] = [];
+  const removedMediaUrls: string[] = [];
   if (rawBody.images !== undefined) {
     const nextImages = sanitizeImageList(rawBody.images);
     const prevImages = Array.isArray(existingRow.images) ? (existingRow.images as string[]) : [];
-    removedImages = prevImages.filter((url) => !nextImages.includes(url));
+    removedMediaUrls.push(...prevImages.filter((url) => !nextImages.includes(url)));
     updates.images = nextImages;
   }
 
@@ -375,8 +392,12 @@ export async function PATCH(request: NextRequest) {
   }
 
   if (rawBody.video !== undefined) {
-    const rawVideo = String(rawBody.video ?? '').trim();
-    updates.video = rawVideo ? rawVideo.slice(0, 600) : null;
+    const nextVideo = sanitizeVideoUrl(rawBody.video);
+    const prevVideo = typeof existingRow.video === 'string' ? existingRow.video.trim() : null;
+    if (prevVideo && prevVideo !== nextVideo) {
+      removedMediaUrls.push(prevVideo);
+    }
+    updates.video = nextVideo;
   }
 
   if (rawBody.isVisible !== undefined || rawBody.is_visible !== undefined) {
@@ -414,8 +435,8 @@ export async function PATCH(request: NextRequest) {
     );
   }
 
-  if (removedImages.length > 0) {
-    await cleanupUnusedMediaPaths(supabase, removedImages, id);
+  if (removedMediaUrls.length > 0) {
+    await cleanupUnusedMediaPaths(supabase, removedMediaUrls, id);
   }
 
   revalidatePath('/');
@@ -455,7 +476,7 @@ export async function DELETE(request: NextRequest) {
 
   const { data: existingRow } = await supabase
     .from('olenia_products')
-    .select('id, images')
+    .select('id, images, video')
     .eq('id', id)
     .maybeSingle();
 
@@ -469,8 +490,16 @@ export async function DELETE(request: NextRequest) {
     );
   }
 
-  if (existingRow && Array.isArray(existingRow.images)) {
-    await cleanupUnusedMediaPaths(supabase, existingRow.images as string[], id);
+  if (existingRow) {
+    const urlsToClean: string[] = Array.isArray(existingRow.images)
+      ? [...(existingRow.images as string[])]
+      : [];
+    if (typeof existingRow.video === 'string' && existingRow.video.trim()) {
+      urlsToClean.push(existingRow.video.trim());
+    }
+    if (urlsToClean.length > 0) {
+      await cleanupUnusedMediaPaths(supabase, urlsToClean, id);
+    }
   }
 
   revalidatePath('/');

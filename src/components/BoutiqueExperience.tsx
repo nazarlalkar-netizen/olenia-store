@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { products as fallbackProducts, type Product } from '@/data/products';
@@ -56,10 +56,14 @@ function CartToast() {
 
 interface BoutiqueExperienceProps {
   catalogProducts?: Product[];
+  initialProductSlug?: string;
+  cardPaymentAvailable?: boolean;
 }
 
 export function BoutiqueExperience({
   catalogProducts = fallbackProducts,
+  initialProductSlug,
+  cardPaymentAvailable = false,
 }: BoutiqueExperienceProps) {
   const [filter, setFilter] = useState<CatalogFilterState>({
     category: 'all',
@@ -68,7 +72,26 @@ export function BoutiqueExperience({
     availability: 'all',
   });
 
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(() => {
+    if (!initialProductSlug) return null;
+    const normalized = initialProductSlug.trim();
+    if (!normalized) return null;
+    return (
+      catalogProducts.find(
+        (item) => item.slug === normalized || item.id === normalized
+      ) ?? null
+    );
+  });
+
+  useEffect(() => {
+    if (selectedProduct !== null || typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('product')) {
+      url.searchParams.delete('product');
+      const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+      window.history.replaceState(null, '', nextUrl || '/');
+    }
+  }, [selectedProduct]);
 
   const scrollToElement = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -140,7 +163,7 @@ export function BoutiqueExperience({
           onSwitchProduct={(next) => setSelectedProduct(next)}
         />
 
-        <CartDrawer />
+        <CartDrawer cardPaymentAvailable={cardPaymentAvailable} />
 
         <CartToast />
       </div>

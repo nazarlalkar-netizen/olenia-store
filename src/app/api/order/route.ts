@@ -1,320 +1,403 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { brandConfig } from '@/config/brand';
+import { getPublicCatalogProducts } from '@/lib/catalog';
+import { signOrderClaimToken } from '@/lib/order-claim-token';
+import {
+  isValidPaymentMethod,
+  PAYMENT_METHOD_LABELS,
+  type OrderLineItem,
+  type PaymentMethod,
+} from '@/lib/order-types';
+import {
+  getCardPaymentAvailabilityServer,
+  getPaymentSettingsServer,
+  getPublicPaymentDetailsFromSettings,
+  isCardPaymentAvailable,
+} from '@/lib/payment-settings';
+import { createSupabaseAdminClient } from '@/lib/supabase-server';
+import {
+  escapeHtml,
+  normalizeTelegramChatId,
+  normalizeTelegramMessageHtml,
+  normalizeTelegramToken,
+} from '@/lib/telegram';
 
-export interface OrderItemPayload {
-  id: string;
-  name: string;
-  quantity: number;
-  status: 'in_stock' | 'made_to_order';
-  price: number | null;
-  color?: string;
-  size?: string;
+export const dynamic = 'force-dynamic';
+
+interface OrderRequestBody {
+  customerName?: unknown;
+  name?: unknown;
+  customerContact?: unknown;
+  contact?: unknown;
+  phone?: unknown;
+  deliveryMethod?: unknown;
+  deliveryAddress?: unknown;
+  city?: unknown;
+  warehouse?: unknown;
+  branch?: unknown;
+  comment?: unknown;
+  paymentMethod?: unknown;
+  items?: unknown;
 }
 
-export interface OrderRequestPayload {
-  customer: {
-    name: string;
-    contact: string;
-    deliveryMethod: 'nova_poshta' | 'ukrposhta';
-    cityAndBranch: string;
-    comment?: string;
-  };
-  items: OrderItemPayload[];
+function asTrimmedString(value: unknown, maxLength = 500): string {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, maxLength);
 }
 
-/**
- * Очищує TELEGRAM_BOT_TOKEN від пробілів, переносів рядка, випадкових лапок
- * та префікса "bot", якщо його скопійовано разом з токеном.
- */
-function normalizeTelegramToken(raw?: string): string {
-  if (!raw) return '';
-  return raw
-    .trim()
-    .replace(/^['"]+|['"]+$/g, '')
-    .trim()
-    .replace(/^bot\s*/i, '')
-    .replace(/\s+/g, '');
+function normalizeDeliveryLabel(raw: string): string {
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === 'nova_poshta' || normalized.includes('нова')) {
+    return 'Нова Пошта';
+  }
+  if (normalized === 'ukrposhta' || normalized.includes('укрпошт')) {
+    return 'Укрпошта';
+  }
+  return raw.trim() || 'Нова Пошта';
 }
 
-/**
- * Очищує TELEGRAM_CHAT_ID від пробілів і випадкових лапок.
- */
-function normalizeTelegramChatId(raw?: string): string {
-  if (!raw) return '';
-  return raw
-    .trim()
-    .replace(/^['"]+|['"]+$/g, '')
-    .trim();
-}
-
-/**
- * Екранує спеціальні HTML-символи (&, <, >) у користувацьких полях
- * для безпечного parse_mode: 'HTML' у Telegram Bot API.
- */
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-/**
- * Прибирає будь-які випадкові непідтримувані Telegram HTML-теги на кшталт <br>,
- * залишаючи лише підтримувані <b> та <i> і переноси рядка \n.
- */
-function normalizeTelegramMessageHtml(message: string): string {
-  return message
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/?(p|div|span|ul|ol|li|hr)[^>]*>/gi, '')
-    .slice(0, 4000);
-}
-
-function formatKyivDate(date: Date): string {
+function formatKyivTimestamp(): string {
   return new Intl.DateTimeFormat('uk-UA', {
-    timeZone: 'Europe/Kyiv',
     dateStyle: 'medium',
     timeStyle: 'short',
-  }).format(date);
+    timeZone: 'Europe/Kyiv',
+  }).format(new Date());
 }
 
 export async function GET() {
-  const botToken = normalizeTelegramToken(process.env.TELEGRAM_BOT_TOKEN);
+  const token = normalizeTelegramToken(process.env.TELEGRAM_BOT_TOKEN);
   const chatId = normalizeTelegramChatId(process.env.TELEGRAM_CHAT_ID);
-  const configured = Boolean(botToken && chatId);
+  const cardPaymentAvailable = await getCardPaymentAvailabilityServer();
 
-  return NextResponse.json({
-    ok: true,
-    service: 'olenia-order-api',
-    mode: configured ? 'telegram' : 'demo',
-  });
+  return NextResponse.json(
+    {
+      ok: true,
+      service: 'OLENIA Order API',
+      mode: token && chatId ? 'telegram' : 'demo',
+      cardPaymentAvailable,
+    },
+    { status: 200 }
+  );
 }
 
 export async function POST(request: NextRequest) {
-  let activeToken = '';
+  let body: OrderRequestBody;
   try {
-    const body = (await request.json()) as Partial<OrderRequestPayload>;
+    body = (await request.json()) as OrderRequestBody;
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: 'Некоректний формат даних замовлення.' },
+      { status: 400 }
+    );
+  }
 
-    if (!body || !body.customer || !Array.isArray(body.items) || body.items.length === 0) {
+  const customerName =
+    asTrimmedString(body.customerName, 120) || asTrimmedString(body.name, 120);
+  const customerContact =
+    asTrimmedString(body.customerContact, 120) ||
+    asTrimmedString(body.contact, 120) ||
+    asTrimmedString(body.phone, 120);
+  const deliveryMethodRaw = asTrimmedString(body.deliveryMethod, 60);
+  const deliveryMethod = normalizeDeliveryLabel(deliveryMethodRaw);
+
+  const explicitAddress = asTrimmedString(body.deliveryAddress, 300);
+  const cityPart = asTrimmedString(body.city, 140);
+  const branchPart =
+    asTrimmedString(body.warehouse, 160) || asTrimmedString(body.branch, 160);
+  const deliveryAddress =
+    explicitAddress || [cityPart, branchPart].filter(Boolean).join(', ');
+
+  const comment = asTrimmedString(body.comment, 1000);
+  const rawPaymentMethod = body.paymentMethod ?? 'after_confirm';
+
+  if (!isValidPaymentMethod(rawPaymentMethod)) {
+    return NextResponse.json(
+      { ok: false, error: 'Оберіть коректний спосіб оплати.' },
+      { status: 400 }
+    );
+  }
+  const paymentMethod: PaymentMethod = rawPaymentMethod;
+
+  if (customerName.length < 2) {
+    return NextResponse.json(
+      { ok: false, error: 'Будь ласка, вкажіть ваше ім’я.' },
+      { status: 400 }
+    );
+  }
+  if (customerContact.length < 4) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'Будь ласка, вкажіть номер телефону або @username у Telegram.',
+      },
+      { status: 400 }
+    );
+  }
+  if (deliveryAddress.length < 3) {
+    return NextResponse.json(
+      { ok: false, error: 'Будь ласка, вкажіть місто та відділення доставки.' },
+      { status: 400 }
+    );
+  }
+
+  if (!Array.isArray(body.items) || body.items.length === 0) {
+    return NextResponse.json(
+      { ok: false, error: 'Кошик порожній. Додайте хоча б один виріб.' },
+      { status: 400 }
+    );
+  }
+
+  // Підтягуємо актуальний каталог для звірки цін і назв на сервері
+  const { products: catalogProducts } = await getPublicCatalogProducts();
+  const productById = new Map(catalogProducts.map((p) => [p.id, p]));
+
+  const resolvedItems: OrderLineItem[] = [];
+  for (const rawItem of body.items.slice(0, 50)) {
+    if (!rawItem || typeof rawItem !== 'object') continue;
+    const item = rawItem as Record<string, unknown>;
+    const id = asTrimmedString(item.id, 120);
+    const catalogMatch = id ? productById.get(id) : undefined;
+
+    const quantityRaw = Number(item.quantity);
+    const quantity =
+      Number.isFinite(quantityRaw) && quantityRaw >= 1
+        ? Math.min(99, Math.round(quantityRaw))
+        : 1;
+
+    const name =
+      catalogMatch?.name || asTrimmedString(item.name, 200) || 'Авторський виріб OLENIA';
+    const price = catalogMatch
+      ? catalogMatch.price
+      : typeof item.price === 'number' && Number.isFinite(item.price) && item.price >= 0
+      ? Math.round(item.price)
+      : null;
+    const status = catalogMatch
+      ? catalogMatch.status
+      : item.status === 'made_to_order'
+      ? 'made_to_order'
+      : 'in_stock';
+    const image =
+      catalogMatch?.images[0] || asTrimmedString(item.image, 500) || null;
+
+    resolvedItems.push({
+      id: id || name,
+      name,
+      quantity,
+      price,
+      status,
+      image,
+    });
+  }
+
+  if (resolvedItems.length === 0) {
+    return NextResponse.json(
+      { ok: false, error: 'Не вдалося розпізнати позиції у кошику.' },
+      { status: 400 }
+    );
+  }
+
+  const hasPriceOnRequest = resolvedItems.some((item) => item.price === null);
+  const hasAnyFixedPrice = resolvedItems.some(
+    (item) => typeof item.price === 'number'
+  );
+  const fixedSum = resolvedItems.reduce(
+    (acc, item) =>
+      acc + (typeof item.price === 'number' ? item.price * item.quantity : 0),
+    0
+  );
+  const totalAmount = hasAnyFixedPrice ? fixedSum : null;
+
+  const paymentSettings = await getPaymentSettingsServer();
+  const cardAvailable = isCardPaymentAvailable(paymentSettings);
+
+  if (paymentMethod === 'card_now' && !cardAvailable) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          'Оплата на картку зараз тимчасово недоступна. Оберіть оплату після підтвердження або накладений платіж.',
+      },
+      { status: 400 }
+    );
+  }
+
+  // Зберігаємо замовлення в Supabase (olenia_orders)
+  let orderId = `demo-${Date.now()}`;
+  let orderNumber = `OL-DEMO-${Math.floor(1000 + Math.random() * 9000)}`;
+
+  const supabase = createSupabaseAdminClient();
+  if (supabase) {
+    const { data: insertedOrder, error: insertError } = await supabase
+      .from('olenia_orders')
+      .insert({
+        customer_name: customerName,
+        customer_contact: customerContact,
+        delivery_method: deliveryMethod,
+        delivery_address: deliveryAddress,
+        comment,
+        payment_method: paymentMethod,
+        payment_status: 'pending',
+        order_status: 'new',
+        items: resolvedItems,
+        total_amount: totalAmount,
+        has_price_on_request: hasPriceOnRequest,
+      })
+      .select('id, order_number')
+      .single();
+
+    if (insertError || !insertedOrder) {
+      console.error(
+        '[OLENIA /api/order INSERT ERROR]',
+        insertError?.message ?? 'No row returned'
+      );
       return NextResponse.json(
         {
           ok: false,
-          error: 'Кошик порожній або відсутні контактні дані покупця.',
+          error: `Не вдалося зберегти замовлення в базі даних: ${
+            insertError?.message ?? 'невідома помилка'
+          }`,
         },
-        { status: 400 }
+        { status: 500 }
       );
     }
 
-    const name = (body.customer.name ?? '').trim();
-    const contact = (body.customer.contact ?? '').trim();
-    const cityAndBranch = (body.customer.cityAndBranch ?? '').trim();
-    const comment = (body.customer.comment ?? '').trim();
-    const deliveryMethod = body.customer.deliveryMethod;
+    orderId = String(insertedOrder.id);
+    orderNumber = String(insertedOrder.order_number);
+  }
 
-    if (name.length < 2) {
-      return NextResponse.json(
-        { ok: false, error: 'Будь ласка, вкажіть ваше ім’я (мінімум 2 символи).' },
-        { status: 400 }
-      );
-    }
+  // Формуємо HTML-повідомлення для Telegram
+  const itemsLines = resolvedItems.map((item, index) => {
+    const statusLabel = item.status === 'in_stock' ? 'В наявності' : 'Під замовлення';
+    const priceLabel =
+      typeof item.price === 'number'
+        ? `${(item.price * item.quantity).toLocaleString('uk-UA')} грн`
+        : 'Ціна за запитом';
+    return `${index + 1}. <b>${escapeHtml(item.name)}</b> × ${item.quantity} — ${escapeHtml(
+      priceLabel
+    )} <i>(${escapeHtml(statusLabel)})</i>`;
+  });
 
-    if (contact.length < 3) {
-      return NextResponse.json(
-        { ok: false, error: 'Вкажіть телефон або Telegram @username для зв’язку.' },
-        { status: 400 }
-      );
-    }
+  const totalLine =
+    totalAmount !== null
+      ? hasPriceOnRequest
+        ? `${totalAmount.toLocaleString('uk-UA')} грн + позиції за запитом`
+        : `${totalAmount.toLocaleString('uk-UA')} грн`
+      : 'Ціна за запитом (потрібне узгодження з майстринею)';
 
-    if (cityAndBranch.length < 3) {
-      return NextResponse.json(
-        { ok: false, error: 'Вкажіть місто та номер відділення або поштомату.' },
-        { status: 400 }
-      );
-    }
+  const rawTelegramHtml = [
+    `<b>🛍 Нове замовлення #${escapeHtml(orderNumber)} — OLENIA</b>`,
+    '',
+    `<b>Оплата:</b> ${escapeHtml(PAYMENT_METHOD_LABELS[paymentMethod])}`,
+    `<b>Покупець:</b> ${escapeHtml(customerName)}`,
+    `<b>Контакт:</b> ${escapeHtml(customerContact)}`,
+    `<b>Доставка:</b> ${escapeHtml(deliveryMethod)}`,
+    `<b>Місто та відділення:</b> ${escapeHtml(deliveryAddress)}`,
+    comment ? `<b>Коментар:</b> ${escapeHtml(comment)}` : null,
+    '',
+    '<b>Склад замовлення:</b>',
+    ...itemsLines,
+    '',
+    `<b>Підсумок:</b> ${escapeHtml(totalLine)}`,
+    `<i>Оформлено (Київ): ${escapeHtml(formatKyivTimestamp())}</i>`,
+  ]
+    .filter((line): line is string => line !== null)
+    .join('\n');
 
-    const deliveryObj = brandConfig.deliveryOptions.find(
-      (opt) => opt.id === deliveryMethod
-    );
-    const deliveryLabel = deliveryObj ? deliveryObj.label : 'Нова Пошта';
+  const safeTelegramHtml = normalizeTelegramMessageHtml(rawTelegramHtml);
 
-    const sanitizedItems = body.items
-      .filter((item) => item && typeof item.name === 'string' && Number(item.quantity) > 0)
-      .map((item) => ({
-        id: String(item.id || ''),
-        name: String(item.name).trim(),
-        quantity: Math.min(99, Math.max(1, Math.round(Number(item.quantity)))),
-        status: item.status === 'made_to_order' ? 'made_to_order' : 'in_stock',
-        price: typeof item.price === 'number' && Number.isFinite(item.price) ? item.price : null,
-        color: item.color ? String(item.color).trim() : '',
-        size: item.size ? String(item.size).trim() : '',
-      }));
+  const claimToken = signOrderClaimToken(orderId, orderNumber);
+  const paymentDetails =
+    paymentMethod === 'card_now'
+      ? getPublicPaymentDetailsFromSettings(paymentSettings)
+      : null;
 
-    if (sanitizedItems.length === 0) {
-      return NextResponse.json(
-        { ok: false, error: 'Немає коректних товарів у замовленні.' },
-        { status: 400 }
-      );
-    }
+  const token = normalizeTelegramToken(process.env.TELEGRAM_BOT_TOKEN);
+  const chatId = normalizeTelegramChatId(process.env.TELEGRAM_CHAT_ID);
 
-    const orderId = `OL-${Date.now().toString(36).toUpperCase().slice(-6)}`;
-    const nowFormatted = formatKyivDate(new Date());
-
-    let fixedTotal = 0;
-    let hasPriceOnRequest = false;
-
-    const itemLinesPlain = sanitizedItems.map((item, index) => {
-      const statusText = item.status === 'in_stock' ? 'В наявності' : 'Під замовлення';
-      let priceText = brandConfig.currency.priceOnRequestText;
-      if (item.price !== null) {
-        const lineSum = item.price * item.quantity;
-        fixedTotal += lineSum;
-        priceText = `${lineSum.toLocaleString('uk-UA')} ${brandConfig.currency.symbol}`;
-      } else {
-        hasPriceOnRequest = true;
-      }
-      const meta = [item.size, item.color].filter(Boolean).join(' • ');
-      return `${index + 1}. ${item.name} × ${item.quantity} (${statusText}) — ${priceText}${meta ? `\n   [${meta}]` : ''}`;
-    });
-
-    const itemLinesHtml = sanitizedItems.map((item, index) => {
-      const statusBadge =
-        item.status === 'in_stock' ? '🟢 В наявності' : '🟡 Під замовлення';
-      let priceText = brandConfig.currency.priceOnRequestText;
-      if (item.price !== null) {
-        const lineSum = item.price * item.quantity;
-        priceText = `${lineSum.toLocaleString('uk-UA')} ${brandConfig.currency.symbol}`;
-      }
-      const meta = [item.size, item.color].filter(Boolean).map(escapeHtml).join(' • ');
-      return `<b>${index + 1}. ${escapeHtml(item.name)}</b> × ${item.quantity}\n   ${statusBadge} • ${escapeHtml(priceText)}${meta ? `\n   <i>${meta}</i>` : ''}`;
-    });
-
-    const totalLinePlain =
-      fixedTotal > 0 && hasPriceOnRequest
-        ? `${fixedTotal.toLocaleString('uk-UA')} ${brandConfig.currency.symbol} + позиції за запитом`
-        : fixedTotal > 0
-          ? `${fixedTotal.toLocaleString('uk-UA')} ${brandConfig.currency.symbol}`
-          : 'Узгоджується з майстринею';
-
-    const previewMessage = [
-      `🌸 Нове замовлення OLENIA #${orderId}`,
-      `🕒 ${nowFormatted}`,
-      '',
-      `👤 Ім’я: ${name}`,
-      `📱 Контакт: ${contact}`,
-      `📦 Доставка: ${deliveryLabel}`,
-      `📍 Відділення: ${cityAndBranch}`,
-      comment ? `💬 Коментар: ${comment}` : null,
-      '',
-      '🧶 Обрані вироби:',
-      ...itemLinesPlain,
-      '',
-      `✨ Попередній підсумок: ${totalLinePlain}`,
-    ]
-      .filter((line) => line !== null)
-      .join('\n');
-
-    const telegramHtml = normalizeTelegramMessageHtml(
-      [
-        `🌸 <b>Нове замовлення ${escapeHtml(brandConfig.name)} #${escapeHtml(orderId)}</b>`,
-        `🕒 ${escapeHtml(nowFormatted)}`,
-        '',
-        `👤 <b>Ім’я:</b> ${escapeHtml(name)}`,
-        `📱 <b>Контакт:</b> ${escapeHtml(contact)}`,
-        `📦 <b>Доставка:</b> ${escapeHtml(deliveryLabel)}`,
-        `📍 <b>Адреса / відділення:</b> ${escapeHtml(cityAndBranch)}`,
-        comment ? `💬 <b>Коментар:</b> ${escapeHtml(comment)}` : null,
-        '',
-        '🧶 <b>Обрані вироби:</b>',
-        ...itemLinesHtml,
-        '',
-        `✨ <b>Підсумок:</b> ${escapeHtml(totalLinePlain)}`,
-      ]
-        .filter((line) => line !== null)
-        .join('\n')
-    );
-
-    const botToken = normalizeTelegramToken(process.env.TELEGRAM_BOT_TOKEN);
-    const chatId = normalizeTelegramChatId(process.env.TELEGRAM_CHAT_ID);
-    activeToken = botToken;
-
-    if (!botToken || !chatId) {
-      // Demo-режим: змінні середовища ще не задані, повертаємо сформоване повідомлення для тестування
-      return NextResponse.json({
+  if (!token || !chatId) {
+    return NextResponse.json(
+      {
         ok: true,
-        mode: 'demo',
-        orderId,
-        previewMessage,
-      });
-    }
+        mode: 'demo' as const,
+        previewMessage: safeTelegramHtml,
+        order: {
+          id: orderId,
+          orderNumber,
+          totalAmount,
+          hasPriceOnRequest,
+          paymentMethod,
+        },
+        claimToken,
+        paymentDetails,
+      },
+      { status: 200 }
+    );
+  }
 
-    const telegramResponse = await fetch(
-      `https://api.telegram.org/bot${botToken}/sendMessage`,
+  try {
+    const tgResponse = await fetch(
+      `https://api.telegram.org/bot${token}/sendMessage`,
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        signal: AbortSignal.timeout(8000),
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: chatId,
-          text: telegramHtml,
+          text: safeTelegramHtml,
           parse_mode: 'HTML',
-          link_preview_options: { is_disabled: true },
+          disable_web_page_preview: true,
         }),
+        cache: 'no-store',
       }
     );
 
-    const rawTgBody = await telegramResponse.text().catch(() => '');
-    let parsedTg: {
+    const tgPayload = (await tgResponse.json().catch(() => null)) as {
       ok?: boolean;
-      error_code?: number;
       description?: string;
-    } | null = null;
+    } | null;
 
-    try {
-      parsedTg = rawTgBody ? JSON.parse(rawTgBody) : null;
-    } catch {
-      parsedTg = null;
-    }
-
-    if (!telegramResponse.ok || parsedTg?.ok === false) {
+    if (!tgResponse.ok || !tgPayload?.ok) {
       const description =
-        parsedTg?.description?.trim() ||
-        rawTgBody.trim().slice(0, 180) ||
-        `HTTP ${telegramResponse.status}`;
-      const errorCode = parsedTg?.error_code ?? telegramResponse.status;
-
-      console.error('Telegram API error:', errorCode, description);
-
+        tgPayload?.description?.trim() ||
+        `HTTP ${tgResponse.status} від Telegram API`;
+      console.error('[OLENIA /api/order TELEGRAM ERROR]', description);
       return NextResponse.json(
         {
           ok: false,
-          error: `Telegram (${errorCode}): ${description}`,
+          mode: 'error' as const,
           telegramError: description,
-          telegramErrorCode: errorCode,
+          error: `Не вдалося надіслати замовлення у Telegram: ${description}`,
         },
         { status: 502 }
       );
     }
 
-    return NextResponse.json({
-      ok: true,
-      mode: 'telegram',
-      orderId,
-      previewMessage,
-    });
-  } catch (error) {
-    const rawMessage = error instanceof Error ? error.message : 'Невідома помилка сервера';
-    const safeMessage = activeToken
-      ? rawMessage.split(activeToken).join('***')
-      : rawMessage;
-    console.error('Order endpoint error:', safeMessage);
+    return NextResponse.json(
+      {
+        ok: true,
+        mode: 'telegram' as const,
+        order: {
+          id: orderId,
+          orderNumber,
+          totalAmount,
+          hasPriceOnRequest,
+          paymentMethod,
+        },
+        claimToken,
+        paymentDetails,
+      },
+      { status: 200 }
+    );
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : 'Мережева помилка з’єднання з Telegram';
+    console.error('[OLENIA /api/order TELEGRAM FETCH ERROR]', message);
     return NextResponse.json(
       {
         ok: false,
-        error: `Помилка відправки в Telegram: ${safeMessage}`,
-        telegramError: safeMessage,
+        mode: 'error' as const,
+        telegramError: message,
+        error: `Не вдалося надіслати замовлення у Telegram: ${message}`,
       },
-      { status: 500 }
+      { status: 502 }
     );
   }
 }

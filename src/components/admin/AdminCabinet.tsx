@@ -4,6 +4,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import {
   AlertTriangle,
+  ClipboardList,
+  CreditCard,
   ExternalLink,
   Eye,
   EyeOff,
@@ -13,6 +15,7 @@ import {
   Package,
   Pencil,
   Plus,
+  QrCode,
   RefreshCw,
   Search,
   Star,
@@ -21,9 +24,13 @@ import {
 } from 'lucide-react';
 import { brandConfig } from '@/config/brand';
 import { CATALOG_CATEGORIES, type ProductCategoryId } from '@/data/products';
+import type { AdminOrderRecord, PaymentSettings } from '@/lib/order-types';
 import type { AdminProductPayload } from '@/lib/product-utils';
 import { OleniaFlower } from '@/components/OleniaFlower';
+import { OrdersTab } from './OrdersTab';
+import { PaymentSettingsTab } from './PaymentSettingsTab';
 import { ProductEditor } from './ProductEditor';
+import { QrCodeTab } from './QrCodeTab';
 
 interface AdminReviewItem {
   id: string;
@@ -71,11 +78,28 @@ export function AdminCabinet({
   const [authError, setAuthError] = useState<string | null>(null);
 
   // Основний інтерфейс кабінету
-  const [activeTab, setActiveTab] = useState<'products' | 'reviews'>('products');
+  const [activeTab, setActiveTab] = useState<
+    'orders' | 'products' | 'reviews' | 'payment' | 'qr'
+  >('products');
   const [products, setProducts] = useState<AdminProductPayload[]>([]);
   const [reviews, setReviews] = useState<AdminReviewItem[]>([]);
+  const [orders, setOrders] = useState<AdminOrderRecord[]>([]);
+  const [paymentSettings, setPaymentSettings] = useState<PaymentSettings>({
+    isCardPaymentEnabled: true,
+    recipientName: '',
+    privatCard: '',
+    privatEnabled: true,
+    monoCard: '',
+    monoEnabled: true,
+    paymentNote: '',
+  });
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
+
+  const newOrdersCount = useMemo(
+    () => orders.filter((o) => o.orderStatus === 'new').length,
+    [orders]
+  );
 
   // Пошук та фільтрація у вкладці «Товари»
   const [searchQuery, setSearchQuery] = useState('');
@@ -114,12 +138,19 @@ export function AdminCabinet({
   }, [reviewToDelete]);
 
   const fetchDashboardPayload = useCallback(async () => {
-    const [prodRes, revRes] = await Promise.all([
+    const [prodRes, revRes, ordRes, payRes] = await Promise.all([
       fetch('/api/admin/products', { cache: 'no-store' }),
       fetch('/api/admin/reviews', { cache: 'no-store' }),
+      fetch('/api/admin/orders', { cache: 'no-store' }),
+      fetch('/api/admin/payment-settings', { cache: 'no-store' }),
     ]);
 
-    if (prodRes.status === 401 || revRes.status === 401) {
+    if (
+      prodRes.status === 401 ||
+      revRes.status === 401 ||
+      ordRes.status === 401 ||
+      payRes.status === 401
+    ) {
       return { unauthorized: true as const };
     }
 
@@ -137,14 +168,37 @@ export function AdminCabinet({
       error?: string;
     } | null;
 
+    const ordData = (await ordRes.json().catch(() => null)) as {
+      ok?: boolean;
+      serviceKeyConfigured?: boolean;
+      orders?: AdminOrderRecord[];
+      error?: string;
+    } | null;
+
+    const payData = (await payRes.json().catch(() => null)) as {
+      ok?: boolean;
+      serviceKeyConfigured?: boolean;
+      settings?: PaymentSettings;
+      error?: string;
+    } | null;
+
     return {
       unauthorized: false as const,
       prodOk: prodRes.ok && Boolean(prodData?.ok),
       revOk: revRes.ok && Boolean(revData?.ok),
+      ordOk: ordRes.ok && Boolean(ordData?.ok),
+      payOk: payRes.ok && Boolean(payData?.ok),
       serviceKeyConfigured: prodData?.serviceKeyConfigured,
       products: Array.isArray(prodData?.products) ? prodData.products : null,
       reviews: Array.isArray(revData?.reviews) ? revData.reviews : null,
-      error: prodData?.error ?? revData?.error ?? null,
+      orders: Array.isArray(ordData?.orders) ? ordData.orders : null,
+      paymentSettings: payData?.settings ?? null,
+      error:
+        prodData?.error ??
+        revData?.error ??
+        ordData?.error ??
+        payData?.error ??
+        null,
     };
   }, []);
 
@@ -167,6 +221,12 @@ export function AdminCabinet({
       }
       if (result.revOk && result.reviews) {
         setReviews(result.reviews);
+      }
+      if (result.ordOk && result.orders) {
+        setOrders(result.orders);
+      }
+      if (result.payOk && result.paymentSettings) {
+        setPaymentSettings(result.paymentSettings);
       }
     } catch {
       setDataError('Не вдалося з’єднатися із сервером. Спробуйте оновити сторінку.');
@@ -197,6 +257,12 @@ export function AdminCabinet({
         }
         if (result.revOk && result.reviews) {
           setReviews(result.reviews);
+        }
+        if (result.ordOk && result.orders) {
+          setOrders(result.orders);
+        }
+        if (result.payOk && result.paymentSettings) {
+          setPaymentSettings(result.paymentSettings);
         }
       } catch {
         if (!cancelled) {
@@ -547,33 +613,97 @@ export function AdminCabinet({
           </div>
         )}
 
-        {/* Вкладки Товари / Відгуки (ховати коли відкритий редактор) */}
+        {/* Вкладки Замовлення / Товари / Відгуки / Оплата / QR-код (ховати коли відкритий редактор) */}
         {!editingMode.open && (
-          <div className="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-[#FCFBF8] border border-[#A67B51]/40 shadow-xs">
+          <div
+            role="tablist"
+            aria-label="Розділи кабінету майстрині"
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar p-1.5 rounded-2xl bg-[#FCFBF8] border border-[#A67B51]/40 shadow-xs"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'orders'}
+              onClick={() => setActiveTab('orders')}
+              className={`shrink-0 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-colors cursor-pointer min-h-[48px] ${
+                activeTab === 'orders'
+                  ? 'bg-[#424D35] text-[#FCFBF8]'
+                  : 'text-[#2A2623] hover:bg-[#F6F1EA]'
+              }`}
+            >
+              <ClipboardList className="w-4 h-4 shrink-0" />
+              <span>Замовлення ({orders.length})</span>
+              {newOrdersCount > 0 && (
+                <span
+                  className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums ${
+                    activeTab === 'orders'
+                      ? 'bg-[#FCFBF8] text-[#2F3727]'
+                      : 'bg-[#A67B51] text-[#FCFBF8]'
+                  }`}
+                >
+                  {newOrdersCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'products'}
               onClick={() => setActiveTab('products')}
-              className={`inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-colors cursor-pointer min-h-[48px] ${
+              className={`shrink-0 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-colors cursor-pointer min-h-[48px] ${
                 activeTab === 'products'
                   ? 'bg-[#424D35] text-[#FCFBF8]'
                   : 'text-[#2A2623] hover:bg-[#F6F1EA]'
               }`}
             >
-              <Package className="w-4 h-4" />
+              <Package className="w-4 h-4 shrink-0" />
               <span>Товари ({products.length})</span>
             </button>
 
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'reviews'}
               onClick={() => setActiveTab('reviews')}
-              className={`inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-colors cursor-pointer min-h-[48px] ${
+              className={`shrink-0 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-colors cursor-pointer min-h-[48px] ${
                 activeTab === 'reviews'
                   ? 'bg-[#424D35] text-[#FCFBF8]'
                   : 'text-[#2A2623] hover:bg-[#F6F1EA]'
               }`}
             >
-              <MessageSquare className="w-4 h-4" />
+              <MessageSquare className="w-4 h-4 shrink-0" />
               <span>Відгуки ({reviews.length})</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'payment'}
+              onClick={() => setActiveTab('payment')}
+              className={`shrink-0 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-colors cursor-pointer min-h-[48px] ${
+                activeTab === 'payment'
+                  ? 'bg-[#424D35] text-[#FCFBF8]'
+                  : 'text-[#2A2623] hover:bg-[#F6F1EA]'
+              }`}
+            >
+              <CreditCard className="w-4 h-4 shrink-0" />
+              <span>Оплата</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'qr'}
+              onClick={() => setActiveTab('qr')}
+              className={`shrink-0 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-colors cursor-pointer min-h-[48px] ${
+                activeTab === 'qr'
+                  ? 'bg-[#424D35] text-[#FCFBF8]'
+                  : 'text-[#2A2623] hover:bg-[#F6F1EA]'
+              }`}
+            >
+              <QrCode className="w-4 h-4 shrink-0" />
+              <span>QR-код</span>
             </button>
           </div>
         )}
@@ -873,7 +1003,7 @@ export function AdminCabinet({
               </div>
             )}
           </div>
-        ) : (
+        ) : activeTab === 'reviews' ? (
           /* =================================================================
            * ВКЛАДКА «ВІДГУКИ»
            * ================================================================= */
@@ -963,6 +1093,35 @@ export function AdminCabinet({
               </div>
             )}
           </div>
+        ) : activeTab === 'orders' ? (
+          <OrdersTab
+            orders={orders}
+            loading={loadingData}
+            serviceKeyConfigured={serviceKeyConfigured}
+            onOrderUpdated={(updated) => {
+              setOrders((prev) =>
+                prev.map((item) => (item.id === updated.id ? updated : item))
+              );
+              showToast(`Замовлення #${updated.orderNumber} оновлено`);
+            }}
+            onOrderDeleted={(deletedId) => {
+              setOrders((prev) => prev.filter((item) => item.id !== deletedId));
+              showToast('Замовлення видалено');
+            }}
+            onRefresh={() => void loadDashboardData()}
+          />
+        ) : activeTab === 'payment' ? (
+          <PaymentSettingsTab
+            key={paymentSettings.updatedAt ?? 'default-payment-settings'}
+            initialSettings={paymentSettings}
+            serviceKeyConfigured={serviceKeyConfigured}
+            onSaved={(saved) => {
+              setPaymentSettings(saved);
+              showToast('Реквізити оплати збережено');
+            }}
+          />
+        ) : (
+          <QrCodeTab products={products} />
         )}
       </main>
 

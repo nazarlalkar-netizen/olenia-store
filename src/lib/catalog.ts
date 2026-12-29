@@ -76,6 +76,7 @@ export function mapSupabaseRowToAdminProduct(
 export function mapAdminToPublicProduct(item: AdminProductPayload): Product {
   return {
     id: item.id,
+    slug: item.slug || item.id,
     name: item.name,
     category: item.category,
     subcategory: item.subcategory,
