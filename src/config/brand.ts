@@ -37,7 +37,7 @@ export interface BrandConfig {
     instagram: string;
     tiktokMain: string;
     tiktokBrand: string;
-    /** Підставте актуальне посилання на Facebook-сторінку бренду */
+    /** Актуальне посилання на Facebook-сторінку бренду */
     facebook: string;
   };
   /** Налаштування валюти та відображення цін */
@@ -87,8 +87,8 @@ export const brandConfig: BrandConfig = {
     instagram: 'https://www.instagram.com/natali.life45',
     tiktokMain: 'https://www.tiktok.com/@oleniaaa0',
     tiktokBrand: 'https://www.tiktok.com/@oleniaaa02',
-    // Плейсхолдер для Facebook: підставте ваше точне посилання
-    facebook: 'https://www.facebook.com/',
+    // Актуальне посилання на Facebook-сторінку бренду
+    facebook: 'https://www.facebook.com/share/1Cma8HKSK2/',
   },
 
   currency: {
