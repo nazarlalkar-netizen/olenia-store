@@ -45,10 +45,10 @@ export function HeroSection({
         <OleniaFlower className="w-[460px] h-[460px]" />
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 pt-6 pb-12 sm:pt-11 sm:pb-20 lg:pt-14 lg:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-12 items-center">
           {/* Ліва журнальна колонка */}
-          <div className="lg:col-span-6 xl:col-span-6 space-y-7 min-w-0">
+          <div className="lg:col-span-6 xl:col-span-6 space-y-6 sm:space-y-7 min-w-0">
             <motion.div {...fadeUp(0.05)} className="flex flex-wrap items-center gap-3">
               <span className="h-px w-8 bg-[#A67B51]" aria-hidden="true" />
               <span className="inline-flex items-center gap-2 rounded-full border border-[#A67B51]/50 bg-[#FCFBF8] px-3.5 py-1 text-[11px] uppercase tracking-[0.2em] text-[#424D35] font-medium">
@@ -56,13 +56,22 @@ export function HeroSection({
               </span>
             </motion.div>
 
-            <motion.div {...fadeUp(0.12)} className="space-y-3">
-              <h1 className="font-serif text-5xl sm:text-6xl xl:text-[4.65rem] font-normal tracking-[0.14em] text-[#2A2623] leading-[0.98]">
+            {/* Повноцінний бренд-логотип із виразною квіткою зверху над OLENIA */}
+            <motion.div
+              {...fadeUp(0.12)}
+              className="inline-flex flex-col items-center text-center"
+            >
+              <OleniaFlower className="w-[78px] h-[73px] sm:w-[92px] sm:h-[86px] xl:w-[104px] xl:h-[97px] text-[#2A2623] -mb-1" />
+              <h1 className="font-serif text-[2.95rem] sm:text-6xl xl:text-[4.6rem] font-normal tracking-[0.18em] pl-[0.18em] text-[#2A2623] leading-[0.98]">
                 {brandConfig.name}
               </h1>
-              <p className="font-serif italic text-2xl sm:text-3xl text-[#6D5034] tracking-[0.04em]">
-                — {brandConfig.tagline} —
-              </p>
+              <div className="mt-2 flex items-center justify-center gap-3 text-[#6D5034]">
+                <span className="h-px w-6 sm:w-9 bg-[#A67B51]/75" aria-hidden="true" />
+                <p className="font-serif italic text-xl sm:text-2xl xl:text-[1.75rem] tracking-[0.05em] leading-none">
+                  {brandConfig.tagline}
+                </p>
+                <span className="h-px w-6 sm:w-9 bg-[#A67B51]/75" aria-hidden="true" />
+              </div>
             </motion.div>
 
             <motion.div
@@ -213,7 +222,7 @@ export function HeroSection({
 
               {/* Тонка флористична печатка зверху зліва */}
               <div className="hidden sm:flex absolute -top-4 -left-4 w-20 h-20 rounded-full bg-[#FCFBF8] border border-[#A67B51] ring-4 ring-[#F6F1EA]/70 items-center justify-center shadow-md">
-                <OleniaFlower className="w-10 h-10 text-[#424D35]" />
+                <OleniaFlower className="w-12 h-12 text-[#2A2623]" />
               </div>
             </div>
           </motion.div>

@@ -76,13 +76,17 @@ export function Footer({ onNavigateCatalog, onNavigateSection }: FooterProps) {
               data-testid="footer-logo"
               className="inline-flex flex-col items-center text-center"
             >
-              <OleniaFlower className="w-8 h-[30px] text-[#424D35] mb-1.5" />
-              <p className="font-serif text-3xl sm:text-[2.1rem] tracking-[0.24em] pl-[0.24em] leading-none text-[#2A2623]">
+              <OleniaFlower className="w-[68px] h-[64px] sm:w-[76px] sm:h-[71px] text-[#2A2623] -mb-0.5" />
+              <p className="font-serif text-3xl sm:text-[2.25rem] tracking-[0.24em] pl-[0.24em] leading-none text-[#2A2623]">
                 {brandConfig.name}
               </p>
-              <p className="font-serif italic text-sm text-[#6D5034] tracking-[0.12em] mt-1.5 leading-none">
-                {brandConfig.tagline}
-              </p>
+              <div className="mt-2 flex items-center justify-center gap-2.5 text-[#6D5034]">
+                <span className="h-px w-5 bg-[#A67B51]/70" aria-hidden="true" />
+                <p className="font-serif italic text-sm sm:text-[15px] tracking-[0.1em] leading-none">
+                  {brandConfig.tagline}
+                </p>
+                <span className="h-px w-5 bg-[#A67B51]/70" aria-hidden="true" />
+              </div>
             </div>
             <p className="font-serif italic text-lg text-[#2A2623]/90">
               «{brandConfig.slogan}»

@@ -63,7 +63,7 @@ export function BrandStorySection() {
                   />
                 </div>
                 <div className="rounded-xl border border-[#A67B51]/55 bg-[#F6F1EA] p-4 text-center">
-                  <OleniaFlower className="w-6 h-6 text-[#A67B51] mx-auto mb-1.5" />
+                  <OleniaFlower className="w-12 h-11 text-[#2A2623] mx-auto mb-1" />
                   <p className="font-serif italic text-sm text-[#424D35] font-medium">
                     {brandConfig.tagline}
                   </p>
@@ -82,7 +82,7 @@ export function BrandStorySection() {
           >
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <OleniaFlower className="w-5 h-5 text-[#A67B51]" />
+                <OleniaFlower className="w-7 h-7 text-[#8E653D]" />
                 <span className="text-[11px] uppercase tracking-[0.24em] text-[#424D35] font-medium">
                   Філософія бренду
                 </span>

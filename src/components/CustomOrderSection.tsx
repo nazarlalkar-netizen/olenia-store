@@ -109,7 +109,7 @@ export function CustomOrderSection() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1E2419]/90 via-[#1E2419]/25 to-transparent" />
                   <div className="absolute bottom-6 left-6 right-6 text-center text-[#F6F1EA] space-y-2">
-                    <OleniaFlower className="w-7 h-7 text-[#D7B38C] mx-auto" />
+                    <OleniaFlower className="w-12 h-11 text-[#E5C6A2] mx-auto" />
                     <p className="font-serif italic text-lg sm:text-xl leading-snug">
                       «Кожен вузлик — це дотик душі до вашої історії»
                     </p>

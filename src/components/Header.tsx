@@ -72,7 +72,7 @@ export function Header({ onNavigateCatalog, onNavigateSection }: HeaderProps) {
       >
         <div
           className={`mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 sm:px-6 lg:px-10 transition-all duration-300 ${
-            scrolled ? 'h-[62px] sm:h-[70px]' : 'h-[72px] sm:h-[86px]'
+            scrolled ? 'h-[62px] sm:h-[68px]' : 'h-[76px] sm:h-[90px]'
           }`}
         >
           {/* Ліва навігація (Десктоп: Каталог / Для неї / Для нього / Історія) / Кнопка меню (Мобільний) */}
@@ -123,7 +123,7 @@ export function Header({ onNavigateCatalog, onNavigateSection }: HeaderProps) {
             </nav>
           </div>
 
-          {/* Центральний вертикальний логотип OLENIA (квітка зверху -> назва -> підпис) */}
+          {/* Центральний вертикальний логотип OLENIA (велика виразна квітка зверху -> назва -> підпис) */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -132,26 +132,26 @@ export function Header({ onNavigateCatalog, onNavigateSection }: HeaderProps) {
             aria-label="OLENIA — на початок сторінки"
           >
             <OleniaFlower
-              className={`text-[#424D35] group-hover:text-[#A67B51] transition-all duration-300 ${
+              className={`text-[#2A2623] group-hover:text-[#A67B51] transition-all duration-300 ${
                 scrolled
-                  ? 'w-[16px] h-[15px] sm:w-[18px] sm:h-[17px] mb-0.5'
-                  : 'w-[18px] h-[17px] sm:w-[22px] sm:h-[20px] mb-0.5 sm:mb-1'
+                  ? 'w-[31px] h-[29px] sm:w-[36px] sm:h-[34px] -mb-0.5'
+                  : 'w-[36px] h-[34px] sm:w-[42px] sm:h-[39px] -mb-0.5'
               }`}
             />
             <span
-              className={`font-serif text-[#2A2623] leading-none transition-all duration-300 ${
+              className={`font-serif text-[#2A2623] leading-[0.95] transition-all duration-300 ${
                 scrolled
-                  ? 'text-[1.15rem] sm:text-[1.42rem] tracking-[0.22em] pl-[0.22em]'
-                  : 'text-[1.32rem] sm:text-[1.68rem] tracking-[0.24em] pl-[0.24em]'
+                  ? 'text-[1.12rem] sm:text-[1.34rem] tracking-[0.22em] pl-[0.22em]'
+                  : 'text-[1.22rem] sm:text-[1.5rem] tracking-[0.24em] pl-[0.24em]'
               }`}
             >
               {brandConfig.name}
             </span>
             <span
-              className={`font-serif italic text-[#6D5034] leading-none transition-all duration-300 whitespace-nowrap ${
+              className={`font-serif italic text-[#6D5034] leading-none transition-all duration-300 whitespace-nowrap overflow-hidden ${
                 scrolled
-                  ? 'text-[10px] sm:text-[11px] tracking-[0.12em] mt-0.5'
-                  : 'text-[10.5px] sm:text-xs tracking-[0.14em] mt-0.5 sm:mt-1'
+                  ? 'max-h-0 opacity-0 mt-0 text-[10px]'
+                  : 'max-h-4 opacity-100 mt-[2px] text-[9.5px] sm:text-[11px] tracking-[0.12em]'
               }`}
             >
               {brandConfig.tagline}
@@ -235,12 +235,12 @@ export function Header({ onNavigateCatalog, onNavigateSection }: HeaderProps) {
           {/* Верхня шапка мобільного меню (вертикальний фірмовий логотип по центру) */}
           <div className="sticky top-0 z-10 grid grid-cols-[44px_1fr_44px] items-center px-5 py-3.5 bg-[#F6F1EA]/95 backdrop-blur-sm border-b border-[#A67B51]/30">
             <span aria-hidden="true" />
-            <div className="flex flex-col items-center text-center">
-              <OleniaFlower className="w-[18px] h-[17px] text-[#424D35] mb-0.5" />
-              <p className="font-serif text-xl tracking-[0.22em] pl-[0.22em] leading-none text-[#2A2623]">
+            <div data-testid="drawer-logo" className="flex flex-col items-center text-center">
+              <OleniaFlower className="w-[44px] h-[41px] text-[#2A2623] -mb-0.5" />
+              <p className="font-serif text-[1.42rem] tracking-[0.22em] pl-[0.22em] leading-[0.95] text-[#2A2623]">
                 {brandConfig.name}
               </p>
-              <p className="font-serif italic text-[11px] tracking-[0.12em] text-[#6D5034] mt-0.5 leading-none">
+              <p className="font-serif italic text-[11px] tracking-[0.12em] text-[#6D5034] mt-1 leading-none">
                 {brandConfig.tagline}
               </p>
             </div>

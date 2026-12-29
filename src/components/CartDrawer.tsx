@@ -305,8 +305,8 @@ export function CartDrawer() {
           ) : items.length === 0 ? (
             /* Порожній кошик */
             <div className="flex flex-col items-center justify-center text-center py-14 space-y-5">
-              <div className="w-16 h-16 rounded-full bg-[#FCFBF8] border border-[#A67B51]/35 flex items-center justify-center">
-                <OleniaFlower className="w-8 h-8 text-[#A67B51]" />
+              <div className="w-20 h-20 rounded-full bg-[#FCFBF8] border border-[#A67B51]/45 flex items-center justify-center shadow-xs">
+                <OleniaFlower className="w-11 h-11 text-[#2A2623]" />
               </div>
               <div className="space-y-2 max-w-xs">
                 <h3 className="font-serif text-2xl text-[#2A2623]">
