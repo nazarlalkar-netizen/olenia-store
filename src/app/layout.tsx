@@ -24,6 +24,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://olenia-store.vercel.app"),
   title: "OLENIA — created with soul | Авторський одяг макраме, в’язані речі та аксесуари ручної роботи",
   description:
     "Коли краса має сенс. Український slow-fashion бренд майстрині Natali: авторський одяг у техніці макраме, об’ємні кардигани Alize Puffy Fine, жіночі, чоловічі та унісекс аксесуари ручної роботи.",
@@ -42,8 +43,30 @@ export const metadata: Metadata = {
     title: "OLENIA — created with soul",
     description:
       "Авторський одяг макраме, в’язані речі та аксесуари ручної роботи від майстрині Natali. Коли краса має сенс.",
+    url: "https://olenia-store.vercel.app",
+    siteName: "OLENIA",
     locale: "uk_UA",
     type: "website",
+    images: [
+      {
+        url: "/images/hero-desktop.jpg",
+        width: 1024,
+        height: 576,
+        alt: "OLENIA — created with soul | Авторський одяг макраме, в’язані речі та аксесуари ручної роботи",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "OLENIA — created with soul",
+    description:
+      "Авторський одяг макраме, в’язані речі та аксесуари ручної роботи від майстрині Natali. Коли краса має сенс.",
+    images: [
+      {
+        url: "/images/hero-desktop.jpg",
+        alt: "OLENIA — created with soul | Авторський одяг макраме, в’язані речі та аксесуари ручної роботи",
+      },
+    ],
   },
 };
 
